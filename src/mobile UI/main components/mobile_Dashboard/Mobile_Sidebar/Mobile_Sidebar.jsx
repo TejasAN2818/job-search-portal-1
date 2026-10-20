@@ -1,8 +1,23 @@
+
 import React from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from 'framer-motion'
+
+import {
+  House,
+  BriefcaseBusiness,
+  ShieldCheck,
+  Headset,
+  Info,
+  Code2,
+  X,
+  ChevronRight,
+} from 'lucide-react'
 
 import Mobile_Sidebar_Profile from './Mobile_Sidebar_Profile'
-
-
 
 function Mobile_Sidebar({
   isOpen,
@@ -15,262 +30,337 @@ function Mobile_Sidebar({
   onAboutClick,
   onDeveloperDetailsClick,
 }) {
-
-  if (!isOpen) return null
-
+  const reduceMotion = useReducedMotion()
 
   const menuItems = [
-    'Home',
-    'Jobs',
-    'Privacy policy',
-    'Contact us',
-    'About',
-    'Developer Details',
-    
+    {
+      label: 'Home',
+      description: 'Explore your dashboard',
+      icon: House,
+      onClick: onHomeClick,
+    },
+    {
+      label: 'Jobs',
+      description: 'Discover opportunities',
+      icon: BriefcaseBusiness,
+      onClick: onJobsClick,
+    },
+    {
+      label: 'Privacy policy',
+      description: 'Your privacy and data',
+      icon: ShieldCheck,
+      onClick: onPrivacyPolicyClick,
+    },
+    {
+      label: 'Contact us',
+      description: 'Get help and support',
+      icon: Headset,
+      onClick: onContactUsClick,
+    },
+    {
+      label: 'About',
+      description: 'Learn about Work Station',
+      icon: Info,
+      onClick: onAboutClick,
+    },
+    {
+      label: 'Developer Details',
+      description: 'About the development team',
+      icon: Code2,
+      onClick: onDeveloperDetailsClick,
+    },
   ]
 
-const handleMenuClick = (item) => {
-
-  // ========================================
-  // HOME
-  // ========================================
-
-  if (item === 'Home') {
-    onClose()
-    onHomeClick?.()
-    return
+  const handleMenuClick = (callback) => {
+    onClose?.()
+    callback?.()
   }
 
-
-  // ========================================
-  // JOBS
-  // ========================================
-
-  if (item === 'Jobs') {
-    onClose()
-    onJobsClick?.()
-    return
+  const sidebarVariants = {
+    hidden: {
+      x: '-100%',
+      opacity: 0.8,
+    },
+    visible: {
+      x: 0,
+      opacity: 1,
+      transition: reduceMotion
+        ? { duration: 0 }
+        : {
+            type: 'spring',
+            stiffness: 320,
+            damping: 32,
+          },
+    },
+    exit: {
+      x: '-100%',
+      opacity: 0.8,
+      transition: reduceMotion
+        ? { duration: 0 }
+        : {
+            duration: 0.2,
+            ease: 'easeInOut',
+          },
+    },
   }
-
-
-  if (item === 'Privacy policy') {
-  onClose()
-  onPrivacyPolicyClick?.()
-  return
-}
-
-if (item === 'Contact us') {
-  onClose()
-  onContactUsClick?.()
-  return
-}
-
-if (item === 'About') {
-  onClose()
-  onAboutClick?.()
-  return
-}
-
-if (item === 'Developer Details') {
-  onClose()
-  onDeveloperDetailsClick?.()
-  return
-}
-
-
-}
-
 
   return (
-
-    <>
-
-      {/* =====================================================
-          BACKGROUND OVERLAY
-      ===================================================== */}
-
-      <div
-        className="
-          fixed
-          inset-0
-          z-[90]
-          bg-black/20
-        "
-        onClick={onClose}
-      />
-
-
-      {/* =====================================================
-          SIDEBAR
-      ===================================================== */}
-
-      <aside
-        className="
-          fixed
-          top-0
-          left-0
-          bottom-0
-          z-[100]
-          w-[244px]
-          bg-[#fffde8]
-          shadow-xl
-          flex
-          flex-col
-        "
-      >
-
-        {/* ===================================================
-            PROFILE SECTION
-        =================================================== */}
-
-        <Mobile_Sidebar_Profile
-          onClose={onClose}
-          onProfileClick={onProfileClick}
-        />
-
-
-        {/* ===================================================
-            MENU
-        =================================================== */}
-
-        <nav className="flex-1 px-3 pt-3">
-
-          <div className="space-y-1">
-
-            {menuItems.map((item) => (
-
-              <button
-                key={item}
-                type="button"
-                onClick={() => handleMenuClick(item)}
-                className="
-                  w-full
-                  min-h-[47px]
-                  flex
-                  items-center
-                  gap-3
-                  text-left
-                  rounded-lg
-                  px-1
-                  hover:bg-yellow-100
-                  transition
-                "
-              >
-
-                {/* Blue Circle */}
-
-                <span
-                  className="
-                    w-[34px]
-                    h-[34px]
-                    shrink-0
-                    rounded-full
-                    bg-[#1475b5]
-                    flex
-                    items-center
-                    justify-center
-                  "
-                >
-
-                  <span
-                    className="
-                      w-[13px]
-                      h-[13px]
-                      rounded-full
-                      bg-[#9ed9f5]
-                    "
-                  />
-
-                </span>
-
-
-                {/* Menu Name */}
-
-                <span
-                  className="
-                    text-[13px]
-                    font-semibold
-                    text-black
-                  "
-                >
-                  {item}
-                </span>
-
-              </button>
-
-            ))}
-
-          </div>
-
-        </nav>
-
-
-        {/* ===================================================
-            LOGOUT
-        =================================================== */}
-
-        <div className="px-3 pb-3">
-
-          <button
-            type="button"
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Background overlay */}
+          <motion.div
+            key="mobile-sidebar-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.2,
+            }}
             onClick={onClose}
+            aria-hidden="true"
             className="
-              w-full
-              min-h-[47px]
-              flex
-              items-center
-              gap-3
-              text-left
-              rounded-lg
-              px-1
-              hover:bg-yellow-100
+              fixed inset-0 z-[90]
+              bg-slate-950/30
+              backdrop-blur-[2px]
+            "
+          />
+
+          {/* Mobile sidebar */}
+          <motion.aside
+            key="mobile-sidebar"
+            id="mobile-sidebar"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Main navigation menu"
+            variants={sidebarVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="
+              fixed inset-y-0 left-0 z-[100]
+              flex w-[min(82vw,280px)] flex-col
+              overflow-hidden
+              border-r border-yellow-200
+              bg-[#FFFDF7]
+              shadow-[8px_0_30px_rgba(15,23,42,0.16)]
             "
           >
-
-            <span
-              className="
-                w-[34px]
-                h-[34px]
-                shrink-0
-                rounded-full
-                bg-[#1475b5]
-                flex
-                items-center
-                justify-center
-              "
-            >
-
-              <span
-                className="
-                  w-[13px]
-                  h-[13px]
-                  rounded-full
-                  bg-[#9ed9f5]
-                "
+            {/* Profile section */}
+            <div className="relative shrink-0">
+              <Mobile_Sidebar_Profile
+                onClose={onClose}
+                onProfileClick={onProfileClick}
               />
 
-            </span>
+              {/* Close button */}
+              <motion.button
+                type="button"
+                onClick={onClose}
+                aria-label="Close sidebar"
+                whileHover={
+                  reduceMotion ? {} : { rotate: 90 }
+                }
+                whileTap={{ scale: 0.92 }}
+                className="
+                  absolute right-2 top-2 z-20
+                  flex h-7 w-7 items-center justify-center
+                  rounded-full border border-slate-200
+                  bg-white/90 text-slate-600
+                  shadow-sm transition-colors
+                  hover:bg-yellow-100 hover:text-slate-900
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-yellow-500
+                "
+              >
+                <X size={14} />
+              </motion.button>
+            </div>
 
+            {/* Navigation heading */}
+            <div className="shrink-0 px-4 pb-2 pt-4">
+              <div className="flex items-center gap-2">
+                <span
+                  className="
+                    h-3.5 w-[3px]
+                    rounded-full bg-yellow-500
+                  "
+                />
 
-            <span
+                <p
+                  className="
+                    text-[10px] font-bold uppercase
+                    tracking-[1.4px] text-slate-500
+                  "
+                >
+                  Navigation
+                </p>
+              </div>
+            </div>
+
+            {/* Navigation menu */}
+            <nav
+              aria-label="Sidebar navigation"
               className="
-                text-[13px]
-                font-semibold
-                text-black
+                min-h-0 flex-1
+                overflow-y-auto overflow-x-hidden
+                overscroll-contain
+                px-2.5 pb-3
+                [scrollbar-width:none]
+                [&::-webkit-scrollbar]:hidden
               "
             >
-              Logout
-            </span>
+              <div className="space-y-0.5">
+                {menuItems.map((item, index) => {
+                  const Icon = item.icon
 
-          </button>
+                  return (
+                    <motion.button
+                      key={item.label}
+                      type="button"
+                      onClick={() =>
+                        handleMenuClick(item.onClick)
+                      }
+                      initial={{
+                        opacity: 0,
+                        x: reduceMotion ? 0 : -8,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        x: 0,
+                      }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.2,
+                        delay: reduceMotion
+                          ? 0
+                          : 0.03 + index * 0.025,
+                      }}
+                      whileHover={
+                        reduceMotion ? {} : { x: 2 }
+                      }
+                      whileTap={{ scale: 0.99 }}
+                      className="
+                        group relative flex min-h-[49px]
+                        w-full items-center gap-2.5
+                        overflow-hidden rounded-xl
+                        px-2.5 py-1.5 text-left
+                        transition-colors duration-150
+                        hover:bg-yellow-100/80
+                        focus-visible:outline-none
+                        focus-visible:ring-2
+                        focus-visible:ring-inset
+                        focus-visible:ring-yellow-500
+                      "
+                    >
+                      {/* Hover indicator */}
+                      <span
+                        aria-hidden="true"
+                        className="
+                          absolute inset-y-2 left-0
+                          w-[3px] rounded-full
+                          bg-yellow-500 opacity-0
+                          transition-opacity
+                          group-hover:opacity-100
+                        "
+                      />
 
-        </div>
+                      {/* Menu icon */}
+                      <span
+                        className="
+                          relative z-10
+                          flex h-[34px] w-[34px]
+                          shrink-0 items-center justify-center
+                          rounded-[10px]
+                          border border-yellow-200/80
+                          bg-white text-slate-600
+                          transition-all duration-150
+                          group-hover:border-yellow-400
+                          group-hover:bg-yellow-400
+                          group-hover:text-slate-950
+                        "
+                      >
+                        <Icon
+                          size={17}
+                          strokeWidth={1.8}
+                        />
+                      </span>
 
-      </aside>
+                      {/* Menu label and description */}
+                      <span className="relative z-10 min-w-0 flex-1">
+                        <span
+                          className="
+                            block truncate text-[12px]
+                            font-semibold leading-4
+                            text-slate-800
+                            group-hover:text-slate-950
+                          "
+                        >
+                          {item.label}
+                        </span>
 
-    </>
+                        <span
+                          className="
+                            mt-0.5 block truncate
+                            text-[9px] font-normal
+                            leading-3 text-slate-400
+                            group-hover:text-slate-600
+                          "
+                        >
+                          {item.description}
+                        </span>
+                      </span>
+
+                      {/* Navigation arrow */}
+                      <span
+                        className="
+                          flex h-5 w-5 shrink-0
+                          items-center justify-center
+                          rounded-full text-slate-400
+                          opacity-0 transition-all duration-150
+                          group-hover:bg-white
+                          group-hover:text-slate-700
+                          group-hover:opacity-100
+                        "
+                      >
+                        <ChevronRight size={13} />
+                      </span>
+                    </motion.button>
+                  )
+                })}
+              </div>
+            </nav>
+
+            {/* Footer */}
+            <div
+              className="
+                shrink-0 border-t border-yellow-200/70
+                bg-white/80 px-4 py-2.5
+              "
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-[10px] font-semibold text-slate-700">
+                  Work Station
+                </span>
+
+                <span
+                  className="
+                    shrink-0 rounded-full
+                    border border-yellow-200
+                    bg-yellow-100 px-2 py-1
+                    text-[8px] font-semibold uppercase
+                    tracking-wide text-slate-600
+                  "
+                >
+                  Job Portal
+                </span>
+              </div>
+            </div>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   )
 }
-
 
 export default Mobile_Sidebar

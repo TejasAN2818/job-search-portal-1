@@ -22,6 +22,7 @@ function Mobile_JobList({
   selectedFilters = {},
   onJobClick,
   onCompleteProfile,
+  onApply,
 }) {
 
 
@@ -487,36 +488,31 @@ function Mobile_JobList({
               ======================================== */}
 
               <Mobile_JobCard
-                job={job}
-                onJobClick={
-                  onJobClick
-                }
-              />
+  job={job}
+  onJobClick={onJobClick}
+  onApply={onApply}
+/>
+
+
+
+
 
 
               {/* ========================================
-                  PROFILE COMPLETION CARD
+    PROFILE COMPLETION CARD
 
-                  SHOW AFTER EVERY 2 JOBS
-              ======================================== */}
+    SHOW ONLY AFTER JOB 2 AND JOB 5
+======================================== */}
 
-              {(
-                index + 1
-              ) % 2 === 0 && (
-
+              {(index + 1 === 2 || index + 1 === 5) && (
                 <Mobile_JobProfileCompletionCard
                   question={
                     profileQuestions[
-                      Math.floor(
-                        (index + 1) / 2
-                      ) - 1
+                    index + 1 === 2 ? 0 : 1
                     ]
                   }
-                  onGoToProfile={
-                    onCompleteProfile
-                  }
+                  onGoToProfile={onCompleteProfile}
                 />
-
               )}
 
             </React.Fragment>

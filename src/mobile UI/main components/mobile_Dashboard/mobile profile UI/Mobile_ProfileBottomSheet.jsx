@@ -1,4 +1,6 @@
+
 import React from 'react'
+import { X } from 'lucide-react'
 
 function Mobile_ProfileBottomSheet({
   title,
@@ -6,46 +8,72 @@ function Mobile_ProfileBottomSheet({
   children,
   onSave,
 }) {
-
   return (
-
     <div
       className="
         fixed
         inset-0
         z-[500]
-        bg-black/35
         flex
         items-end
+        justify-center
+        bg-slate-950/50
+        backdrop-blur-[3px]
+        animate-[profileOverlayIn_250ms_ease-out]
       "
       onClick={onClose}
+      style={{
+        animation: 'profileOverlayIn 250ms ease-out',
+      }}
     >
-
       {/* =================================================
-          BOTTOM SHEET
+          MOBILE BOTTOM SHEET
       ================================================= */}
 
       <div
         className="
           relative
-          w-full
-          h-[75vh]
-          max-h-[75vh]
-          bg-[#f8f8f8]
-          rounded-t-[28px]
-          overflow-hidden
-          shadow-2xl
-          animate-slide-up
           flex
           flex-col
+          w-full
+          h-[80dvh]
+          max-h-[800px]
+          min-h-[55dvh]
+          overflow-hidden
+          rounded-t-[26px]
+          border
+          border-white/80
+          bg-[#F8FAFC]
+          shadow-[0_-15px_60px_rgba(15,23,42,0.20)]
+          animate-[profileSheetIn_350ms_cubic-bezier(0.16,1,0.3,1)]
         "
-        onClick={(e) =>
-          e.stopPropagation()
-        }
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          animation:
+            'profileSheetIn 350ms cubic-bezier(0.16,1,0.3,1)',
+        }}
       >
+        {/* =================================================
+            TOP ACCENT
+        ================================================= */}
+
+        <div
+          className="
+            absolute
+            top-0
+            left-0
+            right-0
+            z-20
+            h-[4px]
+            bg-gradient-to-r
+            from-[#FFD600]
+            via-[#B8E900]
+            to-[#00A63E]
+          "
+        />
 
         {/* =================================================
-            HANDLE
+            DRAG HANDLE
         ================================================= */}
 
         <div
@@ -58,18 +86,15 @@ function Mobile_ProfileBottomSheet({
             bg-white
           "
         >
-
           <div
             className="
-              w-[48px]
+              w-[42px]
               h-[5px]
               rounded-full
-              bg-gray-300
+              bg-slate-300
             "
           />
-
         </div>
-
 
         {/* =================================================
             HEADER
@@ -77,72 +102,81 @@ function Mobile_ProfileBottomSheet({
 
         <div
           className="
-            px-5
-            py-3
+            relative
             flex
             items-center
             justify-between
-            border-b
-            border-gray-200
+            gap-3
+            px-5
+            py-3.5
             bg-white
+            border-b
+            border-slate-200/80
             shrink-0
           "
         >
+          {/* TITLE */}
 
           <h2
             className="
-              text-[18px]
-              font-bold
-              text-black
+              min-w-0
+              flex-1
               truncate
-              pr-3
+              pr-1
+              text-[18px]
+              font-extrabold
+              tracking-[-0.45px]
+              leading-tight
+              text-slate-950
             "
           >
             {title}
           </h2>
 
-
           {/* =================================================
-              BUTTONS
+              ACTION BUTTONS
           ================================================= */}
 
           <div
             className="
               flex
               items-center
-              gap-[8px]
+              gap-2
               shrink-0
             "
           >
-
             {/* SAVE */}
 
             {onSave && (
-
               <button
                 type="button"
                 onClick={onSave}
                 aria-label="Save"
                 className="
-                  h-[40px]
-                  px-[18px]
-                  rounded-full
-                  bg-[#76d64f]
-                  text-black
-                  text-[14px]
-                  font-bold
-                  flex
+                  inline-flex
+                  h-[39px]
                   items-center
                   justify-center
+                  px-5
+                  rounded-full
+                  bg-[#76D64F]
+                  text-slate-950
+                  text-[13px]
+                  font-extrabold
+                  shadow-[0_4px_12px_rgba(118,214,79,0.20)]
+                  hover:bg-[#65C940]
                   active:scale-95
-                  transition-transform
+                  transition-all
+                  duration-200
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-[#16A34A]
+                  focus-visible:ring-offset-2
                 "
               >
                 Save
               </button>
-
             )}
-
 
             {/* CLOSE */}
 
@@ -151,30 +185,43 @@ function Mobile_ProfileBottomSheet({
               onClick={onClose}
               aria-label="Close"
               className="
-                w-[40px]
-                h-[40px]
-                rounded-full
-                bg-gray-100
-                text-gray-700
-                text-[25px]
-                leading-none
+                group
                 flex
                 items-center
                 justify-center
+                w-[39px]
+                h-[39px]
+                rounded-full
+                bg-slate-100
+                border
+                border-slate-200/80
+                text-slate-600
+                hover:bg-red-50
+                hover:border-red-200
+                hover:text-red-600
                 active:scale-90
-                transition-transform
+                transition-all
+                duration-200
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-slate-400
               "
             >
-              ×
+              <X
+                size={19}
+                strokeWidth={2.2}
+                className="
+                  transition-transform
+                  duration-200
+                  group-hover:rotate-90
+                "
+              />
             </button>
-
           </div>
-
         </div>
 
-
         {/* =================================================
-            SCROLLABLE FORM AREA
+            SCROLLABLE CONTENT
         ================================================= */}
 
         <div
@@ -182,18 +229,54 @@ function Mobile_ProfileBottomSheet({
             flex-1
             min-h-0
             overflow-y-auto
+            overscroll-contain
             px-5
             py-5
-            overscroll-contain
+            text-slate-800
+            [scrollbar-width:thin]
+            [scrollbar-color:#76D64F_#E9EEF2]
+            [&::-webkit-scrollbar]:w-[4px]
+            [&::-webkit-scrollbar-track]:bg-slate-100
+            [&::-webkit-scrollbar-thumb]:rounded-full
+            [&::-webkit-scrollbar-thumb]:bg-[#76D64F]
+            [&::-webkit-scrollbar-thumb:hover]:bg-[#16A34A]
           "
         >
-
           {children}
-
         </div>
-
       </div>
 
+      {/* =================================================
+          ANIMATIONS
+      ================================================= */}
+
+      <style>{`
+        @keyframes profileOverlayIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes profileSheetIn {
+          from {
+            opacity: 0;
+            transform: translateY(35px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .profile-sheet-animation {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </div>
   )
 }

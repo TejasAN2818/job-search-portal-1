@@ -1,3 +1,4 @@
+
 import React, {
   useMemo,
   useState,
@@ -8,15 +9,8 @@ import React, {
 import Mobile_FilterPanel from './Mobile_FilterPanel'
 import Job_Data from '../../../inputs/overall/Job_Data'
 
-
 function Mobile_Filter({ selectedFilters, setSelectedFilters }) {
-
-  // =====================================================
-  // STATE
-  // =====================================================
-
   const [showFilterPanel, setShowFilterPanel] = useState(false)
-
   const [openDropdown, setOpenDropdown] = useState(null)
 
   const [dropdownPosition, setDropdownPosition] = useState({
@@ -25,123 +19,86 @@ function Mobile_Filter({ selectedFilters, setSelectedFilters }) {
   })
 
   const dropdownRef = useRef(null)
-
-  // Only the scrollable filter buttons use this ref
   const filterBarRef = useRef(null)
 
+  // ============================================================
+  // FILTER OPTIONS — EXISTING DATA FIELDS PRESERVED
+  // ============================================================
 
-  
+  const locations = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.location).filter(Boolean)),
+    ],
+    []
+  )
 
+  const categories = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.category).filter(Boolean)),
+    ],
+    []
+  )
 
-  // =====================================================
-  // FILTER OPTIONS FROM JOB DATA
-  // =====================================================
+  const workModes = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.workMode).filter(Boolean)),
+    ],
+    []
+  )
 
-  const locations = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.location)
-        .filter(Boolean)
-    ),
-  ], [])
+  const employmentTypes = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.employmentType).filter(Boolean)),
+    ],
+    []
+  )
 
+  const shifts = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.sfift).filter(Boolean)),
+    ],
+    []
+  )
 
-  const categories = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.category)
-        .filter(Boolean)
-    ),
-  ], [])
+  const experiences = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.workExperience).filter(Boolean)),
+    ],
+    []
+  )
 
+  const genders = useMemo(
+    () => [
+      'All',
+      ...new Set(Job_Data.map(job => job.gender).filter(Boolean)),
+    ],
+    []
+  )
 
-  const workModes = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.workMode)
-        .filter(Boolean)
-    ),
-  ], [])
+  const activeFilterCount = Object.values(selectedFilters).filter(
+    value => value !== 'All'
+  ).length
 
+  // ============================================================
+  // FILTER ACTIONS — PRESERVED
+  // ============================================================
 
-  const employmentTypes = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.employmentType)
-        .filter(Boolean)
-    ),
-  ], [])
-
-
-  const shifts = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.sfift)
-        .filter(Boolean)
-    ),
-  ], [])
-
-
-  const experiences = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.workExperience)
-        .filter(Boolean)
-    ),
-  ], [])
-
-
-  const genders = useMemo(() => [
-    'All',
-    ...new Set(
-      Job_Data
-        .map(job => job.gender)
-        .filter(Boolean)
-    ),
-  ], [])
-
-
-  // =====================================================
-  // FILTER COUNT
-  // =====================================================
-
-  const activeFilterCount =
-    Object.values(selectedFilters)
-      .filter(value => value !== 'All')
-      .length
-
-
-  // =====================================================
-  // CHANGE FILTER
-  // =====================================================
-
-  const handleFilterChange = (
-    filterName,
-    value
-  ) => {
-
+  const handleFilterChange = (filterName, value) => {
     setSelectedFilters(prev => ({
       ...prev,
       [filterName]: value,
     }))
 
-    // Close dropdown after selecting
     setOpenDropdown(null)
   }
 
-
-  // =====================================================
-  // CLEAR FILTERS
-  // =====================================================
-
   const handleClearFilters = () => {
-
     setSelectedFilters({
       datePosted: 'All',
       location: 'All',
@@ -157,277 +114,370 @@ function Mobile_Filter({ selectedFilters, setSelectedFilters }) {
     setOpenDropdown(null)
   }
 
+  // ============================================================
+  // DROPDOWN POSITIONING — MOBILE FRIENDLY
+  // ============================================================
 
-  // =====================================================
-  // OPEN / CLOSE DROPDOWN
-  // =====================================================
-
-  const toggleDropdown = (
-    filter,
-    event
-  ) => {
-
-    // Same button clicked again
+  const toggleDropdown = (filter, event) => {
     if (openDropdown === filter) {
-
       setOpenDropdown(null)
-
       return
     }
 
+    const button = event.currentTarget
+    const rect = button.getBoundingClientRect()
 
-    const button =
-      event.currentTarget
-
-    const rect =
-      button.getBoundingClientRect()
-
-
-    // ===================================================
-    // DROPDOWN WIDTH
-    // ===================================================
-
-    const dropdownWidth = 190
-
+    const dropdownWidth = Math.min(220, window.innerWidth - 16)
     const screenPadding = 8
-
-
-    // ===================================================
-    // CALCULATE LEFT POSITION
-    // ===================================================
+    const dropdownGap = 5
 
     let left = rect.left
 
-
-    // Keep dropdown inside screen
-    if (
-      left + dropdownWidth >
-      window.innerWidth - screenPadding
-    ) {
-
-      left =
-        window.innerWidth -
-        dropdownWidth -
-        screenPadding
+    if (left + dropdownWidth > window.innerWidth - screenPadding) {
+      left = window.innerWidth - dropdownWidth - screenPadding
     }
 
-
-    // Prevent going outside left
-    if (
-      left < screenPadding
-    ) {
-
-      left = screenPadding
-    }
-
-
-    // ===================================================
-    // CALCULATE TOP POSITION
-    // ===================================================
-
-    const dropdownGap = 5
-
+    left = Math.max(screenPadding, left)
 
     setDropdownPosition({
       top: rect.bottom + dropdownGap,
       left,
     })
 
-
     setOpenDropdown(filter)
   }
 
-
-  // =====================================================
-  // CLOSE DROPDOWN WHEN SCROLLING
-  // =====================================================
+  // ============================================================
+  // CLOSE DROPDOWN ON SCROLL OR TOUCH MOVEMENT
+  // ============================================================
 
   useEffect(() => {
-
-    if (!openDropdown) {
-      return
-    }
-
+    if (!openDropdown) return
 
     const closeDropdown = () => {
       setOpenDropdown(null)
     }
 
+    window.addEventListener('scroll', closeDropdown, true)
 
-    // Vertical / horizontal scrolling
-    window.addEventListener(
-      'scroll',
-      closeDropdown,
-      true
-    )
+    window.addEventListener('touchmove', closeDropdown, {
+      passive: true,
+    })
 
-
-    // Touch movement
-    window.addEventListener(
-      'touchmove',
-      closeDropdown,
-      {
-        passive: true,
-      }
-    )
-
-
-    // Mouse wheel
-    window.addEventListener(
-      'wheel',
-      closeDropdown,
-      {
-        passive: true,
-      }
-    )
-
+    window.addEventListener('wheel', closeDropdown, {
+      passive: true,
+    })
 
     return () => {
-
-      window.removeEventListener(
-        'scroll',
-        closeDropdown,
-        true
-      )
-
-
-      window.removeEventListener(
-        'touchmove',
-        closeDropdown
-      )
-
-
-      window.removeEventListener(
-        'wheel',
-        closeDropdown
-      )
+      window.removeEventListener('scroll', closeDropdown, true)
+      window.removeEventListener('touchmove', closeDropdown)
+      window.removeEventListener('wheel', closeDropdown)
     }
-
   }, [openDropdown])
 
-
-  // =====================================================
-  // CLOSE DROPDOWN WHEN TOUCHING OUTSIDE
-  // =====================================================
+  // ============================================================
+  // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+  // ============================================================
 
   useEffect(() => {
+    if (!openDropdown) return
 
-    if (!openDropdown) {
-      return
-    }
+    const handleOutsideClick = event => {
+      const target = event.target
 
+      if (dropdownRef.current?.contains(target)) return
+      if (filterBarRef.current?.contains(target)) return
 
-    const handleOutsideClick = (
-      event
-    ) => {
-
-      const target =
-        event.target
-
-
-      // Click inside dropdown
-      if (
-        dropdownRef.current &&
-        dropdownRef.current.contains(target)
-      ) {
-
-        return
-      }
-
-
-      // Click inside scrollable filter buttons
-      if (
-        filterBarRef.current &&
-        filterBarRef.current.contains(target)
-      ) {
-
-        return
-      }
-
-
-      // Click anywhere else
       setOpenDropdown(null)
     }
 
-
-    document.addEventListener(
-      'mousedown',
-      handleOutsideClick
-    )
-
-
-    document.addEventListener(
-      'touchstart',
-      handleOutsideClick
-    )
-
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('touchstart', handleOutsideClick)
 
     return () => {
-
-      document.removeEventListener(
-        'mousedown',
-        handleOutsideClick
-      )
-
-
-      document.removeEventListener(
-        'touchstart',
-        handleOutsideClick
-      )
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('touchstart', handleOutsideClick)
     }
-
   }, [openDropdown])
 
-
-  // =====================================================
+  // ============================================================
   // OPEN FULL FILTER PANEL
-  // =====================================================
+  // ============================================================
 
   const openFullFilterPanel = () => {
-
-    // Close small dropdown
     setOpenDropdown(null)
-
-    // Open full filter panel
     setShowFilterPanel(true)
   }
 
+  // ============================================================
+  // FILTER DEFINITIONS — SAME FILTER KEYS
+  // ============================================================
 
-  // =====================================================
-  // BUTTON STYLE
-  // =====================================================
+  const filterButtons = [
+    {
+      key: 'datePosted',
+      label: 'Date Posted',
+      icon: 'calendar',
+      color: 'text-yellow-600',
+    },
+    {
+      key: 'location',
+      label: 'Location',
+      icon: 'location',
+      color: 'text-green-700',
+    },
+    {
+      key: 'salary',
+      label: 'Salary',
+      icon: 'salary',
+      color: 'text-yellow-600',
+    },
+    {
+      key: 'workMode',
+      label: 'Work Mode',
+      icon: 'work',
+      color: 'text-green-700',
+    },
+    {
+      key: 'employmentType',
+      label: 'Work Type',
+      icon: 'type',
+      color: 'text-green-700',
+    },
+    {
+      key: 'shift',
+      label: 'Shift',
+      icon: 'clock',
+      color: 'text-gray-700',
+    },
+    {
+      key: 'category',
+      label: 'Department',
+      icon: 'department',
+      color: 'text-yellow-600',
+    },
+    {
+      key: 'experience',
+      label: 'Experience',
+      icon: 'experience',
+      color: 'text-green-700',
+    },
+    {
+      key: 'gender',
+      label: 'Gender',
+      icon: 'gender',
+      color: 'text-green-700',
+    },
+  ]
 
-  const getButtonClass = (
-    filterName
-  ) => {
+  // ============================================================
+  // DROPDOWN CONFIGURATION
+  // ============================================================
 
-    const value =
-      selectedFilters[filterName]
+  const dropdownConfig = {
+    datePosted: {
+      title: 'Date Posted',
+      options: ['All', 'Last 24 hours', 'Last 3 days', 'Last 7 days'],
+      width: 175,
+    },
+    location: {
+      title: 'Location',
+      options: locations,
+      width: 200,
+    },
+    salary: {
+      title: 'Salary',
+      options: [
+        'All',
+        'Below ₹15,000',
+        '₹15,000 - ₹25,000',
+        '₹25,000 - ₹40,000',
+        'Above ₹40,000',
+      ],
+      width: 200,
+    },
+    workMode: {
+      title: 'Work Mode',
+      options: workModes,
+      width: 180,
+    },
+    employmentType: {
+      title: 'Work Type',
+      options: employmentTypes,
+      width: 180,
+    },
+    shift: {
+      title: 'Work Shift',
+      options: shifts,
+      width: 170,
+    },
+    category: {
+      title: 'Department',
+      options: categories,
+      width: 180,
+    },
+    experience: {
+      title: 'Experience',
+      options: experiences,
+      width: 185,
+    },
+    gender: {
+      title: 'Gender',
+      options: genders,
+      width: 160,
+    },
+  }
 
+  // ============================================================
+  // ICONS
+  // ============================================================
+
+  const FilterIcon = ({ type, className = '' }) => {
+    const common = {
+      width: 15,
+      height: 15,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+      className: `shrink-0 ${className}`,
+      'aria-hidden': true,
+    }
+
+    switch (type) {
+      case 'calendar':
+        return (
+          <svg {...common}>
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M16 3v4M8 3v4M3 10h18" />
+          </svg>
+        )
+
+      case 'location':
+        return (
+          <svg {...common}>
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+        )
+
+      case 'salary':
+        return (
+          <svg {...common}>
+            <path d="M6 6h12M6 10h12M9 6c5 0 5 7 0 7H6l8 7" />
+          </svg>
+        )
+
+      case 'work':
+        return (
+          <svg {...common}>
+            <rect x="3" y="7" width="18" height="14" rx="2" />
+            <path d="M8 7V4h8v3M3 12h18" />
+          </svg>
+        )
+
+      case 'type':
+        return (
+          <svg {...common}>
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+          </svg>
+        )
+
+      case 'clock':
+        return (
+          <svg {...common}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        )
+
+      case 'department':
+        return (
+          <svg {...common}>
+            <path d="M3 21h18M5 21V7h9v14M14 11h5v10M8 10h3M8 14h3M8 18h3" />
+          </svg>
+        )
+
+      case 'experience':
+        return (
+          <svg {...common}>
+            <path d="M4 20V13M10 20V9M16 20V5M22 20V2" />
+            <path d="m3 9 6-4 5 1 7-5" />
+          </svg>
+        )
+
+      case 'gender':
+        return (
+          <svg {...common}>
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2Z" />
+          </svg>
+        )
+
+      default:
+        return null
+    }
+  }
+
+  const ChevronIcon = ({ isOpen }) => (
+    <svg
+      className={`
+        w-3.5
+        h-3.5
+        shrink-0
+        transition-transform
+        duration-200
+        ${isOpen ? 'rotate-180' : ''}
+      `}
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m5 7.5 5 5 5-5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+
+  // ============================================================
+  // MOBILE FILTER BUTTON STYLE
+  // MATCHES DESKTOP COLORS, SIZED FOR TOUCH
+  // ============================================================
+
+  const getButtonClass = filterName => {
+    const isActive = selectedFilters[filterName] !== 'All'
 
     return `
+      h-[36px]
       shrink-0
-      h-[34px]
       px-3
       rounded-xl
       text-[11px]
       font-semibold
       whitespace-nowrap
       transition-all
-      active:scale-95
-
+      duration-200
+      active:scale-[0.97]
+      flex
+      items-center
+      justify-center
+      gap-1.5
+      border
+      shadow-[0_2px_5px_rgba(15,23,42,0.05)]
       ${
-        value !== 'All'
-          ? 'bg-black text-white'
-          : 'bg-gray-100 text-black'
+        isActive
+          ? 'bg-green-100 text-green-900 border-green-300'
+          : 'bg-white text-gray-800 border-gray-200 hover:border-green-300 hover:bg-green-50/40'
       }
     `
   }
-
-
-  // =====================================================
-  // DROPDOWN CONTAINER STYLE
-  // =====================================================
 
   const dropdownClass = `
     fixed
@@ -437,976 +487,278 @@ function Mobile_Filter({ selectedFilters, setSelectedFilters }) {
     border-gray-200
     rounded-xl
     shadow-[0_8px_24px_rgba(0,0,0,0.14)]
-    p-1.5
-    max-h-[220px]
+    p-2
+    max-h-[min(260px,40vh)]
     overflow-y-auto
   `
 
+  // ============================================================
+  // DROPDOWN OPTIONS
+  // ============================================================
 
-  // =====================================================
-  // DROPDOWN OPTION
-  // =====================================================
-
-  const DropdownOption = ({
-    filterName,
-    option,
-  }) => {
-
-    const selected =
-      selectedFilters[filterName] === option
-
+  const DropdownOption = ({ filterName, option }) => {
+    const isSelected = selectedFilters[filterName] === option
 
     return (
       <button
         type="button"
-
-        onClick={() =>
-          handleFilterChange(
-            filterName,
-            option
-          )
-        }
-
+        onClick={() => handleFilterChange(filterName, option)}
         className={`
           w-full
-          min-h-[30px]
-          px-2.5
-          py-1.5
+          min-h-[34px]
+          px-3
+          py-2
           rounded-lg
-          text-[11px]
+          text-[12px]
           leading-4
           text-left
-          whitespace-nowrap
+          whitespace-normal
           transition-all
           active:scale-[0.98]
-
           ${
-            selected
-              ? 'bg-black text-white font-semibold'
-              : 'text-gray-700 hover:bg-gray-100'
+            isSelected
+              ? 'bg-green-700 text-white font-semibold'
+              : 'text-gray-700 hover:bg-yellow-50 hover:text-green-800'
           }
         `}
       >
-
         {option}
-
       </button>
     )
   }
 
-
-  // =====================================================
-  // DROPDOWN HEADER
-  // =====================================================
-
-  const DropdownHeader = ({
-    children,
-  }) => {
-
-    return (
-      <div className="
-        px-2.5
+  const DropdownHeader = ({ children }) => (
+    <div
+      className="
+        px-3
         pt-1
-        pb-1.5
+        pb-2
         text-[10px]
         font-bold
         text-gray-400
         uppercase
         tracking-wide
-      ">
+      "
+    >
+      {children}
+    </div>
+  )
 
-        {children}
+  // ============================================================
+  // RENDER ACTIVE DROPDOWN
+  // ============================================================
 
+  const renderDropdown = () => {
+    if (!openDropdown) return null
+
+    const config = dropdownConfig[openDropdown]
+
+    if (!config) return null
+
+    const dropdownWidth = Math.min(
+      config.width,
+      window.innerWidth - 16
+    )
+
+    return (
+      <div
+        ref={dropdownRef}
+        className={dropdownClass}
+        style={{
+          top: dropdownPosition.top,
+          left: dropdownPosition.left,
+          width: dropdownWidth,
+        }}
+      >
+        <DropdownHeader>{config.title}</DropdownHeader>
+
+        {config.options.map(option => (
+          <DropdownOption
+            key={option}
+            filterName={openDropdown}
+            option={option}
+          />
+        ))}
       </div>
     )
   }
 
-
-  // =====================================================
-  // DROPDOWN CONTENT
-  // =====================================================
-
-  const renderDropdown = () => {
-
-    if (!openDropdown) {
-      return null
-    }
-
-
-    // ===================================================
-    // DATE POSTED
-    // ===================================================
-
-    if (
-      openDropdown === 'datePosted'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[175px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Date Posted
-          </DropdownHeader>
-
-
-          {[
-            'All',
-            'Last 24 hours',
-            'Last 3 days',
-            'Last 7 days',
-          ].map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="datePosted"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // LOCATION
-    // ===================================================
-
-    if (
-      openDropdown === 'location'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[200px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Location
-          </DropdownHeader>
-
-
-          {locations.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="location"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // SALARY
-    // ===================================================
-
-    if (
-      openDropdown === 'salary'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[195px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Salary
-          </DropdownHeader>
-
-
-          {[
-            'All',
-            'Below ₹15,000',
-            '₹15,000 - ₹25,000',
-            '₹25,000 - ₹40,000',
-            'Above ₹40,000',
-          ].map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="salary"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // WORK MODE
-    // ===================================================
-
-    if (
-      openDropdown === 'workMode'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[175px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Work Mode
-          </DropdownHeader>
-
-
-          {workModes.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="workMode"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // WORK TYPE
-    // ===================================================
-
-    if (
-      openDropdown === 'employmentType'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[175px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Work Type
-          </DropdownHeader>
-
-
-          {employmentTypes.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="employmentType"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // SHIFT
-    // ===================================================
-
-    if (
-      openDropdown === 'shift'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[170px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Work Shift
-          </DropdownHeader>
-
-
-          {shifts.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="shift"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // DEPARTMENT
-    // ===================================================
-
-    if (
-      openDropdown === 'category'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[175px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Department
-          </DropdownHeader>
-
-
-          {categories.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="category"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // EXPERIENCE
-    // ===================================================
-
-    if (
-      openDropdown === 'experience'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[180px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Experience
-          </DropdownHeader>
-
-
-          {experiences.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="experience"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    // ===================================================
-    // GENDER
-    // ===================================================
-
-    if (
-      openDropdown === 'gender'
-    ) {
-
-      return (
-        <div
-          ref={dropdownRef}
-          className={`
-            ${dropdownClass}
-            w-[160px]
-          `}
-          style={{
-            top: dropdownPosition.top,
-            left: dropdownPosition.left,
-          }}
-        >
-
-          <DropdownHeader>
-            Gender
-          </DropdownHeader>
-
-
-          {genders.map(option => (
-
-            <DropdownOption
-              key={option}
-              filterName="gender"
-              option={option}
-            />
-
-          ))}
-
-        </div>
-      )
-    }
-
-
-    return null
-  }
-
-
-  // =====================================================
-  // RETURN
-  // =====================================================
+  // ============================================================
+  // MAIN MOBILE UI
+  // ============================================================
 
   return (
     <>
-
-      {/* =================================================
-          FILTER BAR
-      ================================================= */}
-
-      <div className="
-        relative
-        z-[60]
-        w-full
-        bg-white
-        border-b
-        border-gray-200
-      ">
-
-
-        {/* ===============================================
-            FIXED FILTER ICON + SCROLLABLE BUTTONS
-        =============================================== */}
-
-        <div className="
-          h-[52px]
+      <div
+        className="
+          relative
+          z-[60]
           w-full
-          flex
-          items-center
           bg-white
-        ">
-
-
-          {/* =============================================
-              FIXED FILTER ICON
-          ============================================= */}
-
-          <div className="
-            shrink-0
-            w-[50px]
-            h-full
+          border-b
+          border-gray-200
+          shadow-[0_3px_12px_rgba(0,0,0,0.04)]
+        "
+      >
+        {/* FILTER TOOLBAR */}
+        <div
+          className="
+            h-[54px]
+            w-full
             flex
             items-center
-            justify-center
             bg-white
-            z-[70]
-            border-r
-            border-gray-100
-          ">
-
+          "
+        >
+          {/* FIXED FILTERS BUTTON */}
+          <div
+            className="
+              shrink-0
+              w-[52px]
+              h-full
+              flex
+              items-center
+              justify-center
+              bg-white
+              z-[70]
+              border-r
+              border-gray-100
+            "
+          >
             <button
               type="button"
               onClick={openFullFilterPanel}
+              aria-label="Open all filters"
               className="
                 relative
-                w-[34px]
-                h-[34px]
+                w-[36px]
+                h-[36px]
                 shrink-0
-                bg-black
                 rounded-xl
+                bg-gradient-to-br
+                from-green-600
+                to-green-800
+                text-white
                 flex
                 items-center
                 justify-center
+                shadow-[0_3px_8px_rgba(22,101,52,0.20)]
+                hover:from-green-700
+                hover:to-green-900
                 active:scale-95
-                transition-transform
+                transition-all
+                duration-200
               "
             >
-
               <svg
-                width="17"
-                height="17"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
+                aria-hidden="true"
               >
-
                 <path
-                  d="
-                    M4 5H20
-                    L14 12V18
-                    L10 20V12L4 5Z
-                  "
-                  fill="white"
+                  d="M3 4h18l-7 8v6l-4 2v-8L3 4Z"
+                  stroke="#FACC15"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-
               </svg>
 
-
-              {/* ACTIVE FILTER COUNT */}
-
               {activeFilterCount > 0 && (
-
-                <span className="
-                  absolute
-                  -top-1
-                  -right-1
-                  min-w-[17px]
-                  h-[17px]
-                  px-1
-                  bg-[#76d64f]
-                  rounded-full
-                  text-[9px]
-                  font-bold
-                  flex
-                  items-center
-                  justify-center
-                  text-black
-                  border
-                  border-white
-                ">
-
+                <span
+                  className="
+                    absolute
+                    -top-1.5
+                    -right-1.5
+                    min-w-[18px]
+                    h-[18px]
+                    px-1
+                    bg-yellow-400
+                    rounded-full
+                    text-[10px]
+                    font-extrabold
+                    flex
+                    items-center
+                    justify-center
+                    text-black
+                    border
+                    border-white
+                    shadow-sm
+                  "
+                >
                   {activeFilterCount}
-
                 </span>
-
               )}
-
             </button>
-
           </div>
 
-
-          {/* =============================================
-              HORIZONTAL SCROLLABLE FILTER BUTTONS
-          ============================================= */}
-
+          {/* HORIZONTAL SCROLLABLE FILTER BUTTONS */}
           <div
             ref={filterBarRef}
             className="
               flex-1
               min-w-0
-              h-[52px]
+              h-[54px]
               px-2
               flex
               items-center
               gap-2
               overflow-x-auto
               scrollbar-hide
+              overscroll-x-contain
             "
           >
-
-
-            {/* =========================================
-                DATE POSTED
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'datePosted',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'datePosted'
-                )
-              }
-            >
-
-              Date Posted
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                LOCATION
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'location',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'location'
-                )
-              }
-            >
-
-              Location
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                SALARY
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'salary',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'salary'
-                )
-              }
-            >
-
-              Salary
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                WORK MODE
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'workMode',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'workMode'
-                )
-              }
-            >
-
-              Work Mode
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                WORK TYPE
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'employmentType',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'employmentType'
-                )
-              }
-            >
-
-              Work Type
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                SHIFT
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'shift',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'shift'
-                )
-              }
-            >
-
-              Shift
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                DEPARTMENT
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'category',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'category'
-                )
-              }
-            >
-
-              Department
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                EXPERIENCE
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'experience',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'experience'
-                )
-              }
-            >
-
-              Experience
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
-
-            {/* =========================================
-                GENDER
-            ========================================= */}
-
-            <button
-              type="button"
-
-              onClick={(e) =>
-                toggleDropdown(
-                  'gender',
-                  e
-                )
-              }
-
-              className={
-                getButtonClass(
-                  'gender'
-                )
-              }
-            >
-
-              Gender
-
-              <span className="ml-1">
-                ⌄
-              </span>
-
-            </button>
-
+            {filterButtons.map(filter => (
+              <button
+                key={filter.key}
+                data-filter={filter.key}
+                type="button"
+                onClick={event => toggleDropdown(filter.key, event)}
+                aria-expanded={openDropdown === filter.key}
+                className={getButtonClass(filter.key)}
+              >
+                <FilterIcon
+                  type={filter.icon}
+                  className={filter.color}
+                />
+
+                <span>{filter.label}</span>
+
+                <ChevronIcon
+                  isOpen={openDropdown === filter.key}
+                />
+              </button>
+            ))}
           </div>
-
         </div>
 
-
-        {/* =================================================
-            DROPDOWN
-
-            Outside the horizontal scrolling container
-        ================================================= */}
-
+        {/* DROPDOWN — OUTSIDE THE SCROLLABLE TOOLBAR */}
         {renderDropdown()}
-
       </div>
 
-
-      {/* =================================================
-          FULL FILTER PANEL
-      ================================================= */}
-
+      {/* FULL MOBILE FILTER PANEL */}
       {showFilterPanel && (
-
         <Mobile_FilterPanel
-
           onClose={() => {
-
             setOpenDropdown(null)
-
             setShowFilterPanel(false)
-
           }}
-
-          selectedFilters={
-            selectedFilters
-          }
-
-          onFilterChange={
-            handleFilterChange
-          }
-
-          onClear={
-            handleClearFilters
-          }
-
-          locations={
-            locations
-          }
-
-          categories={
-            categories
-          }
-
-          workModes={
-            workModes
-          }
-
-          employmentTypes={
-            employmentTypes
-          }
-
-          shifts={
-            shifts
-          }
-
-          experiences={
-            experiences
-          }
-
-          genders={
-            genders
-          }
-
+          selectedFilters={selectedFilters}
+          onFilterChange={handleFilterChange}
+          onClear={handleClearFilters}
+          locations={locations}
+          categories={categories}
+          workModes={workModes}
+          employmentTypes={employmentTypes}
+          shifts={shifts}
+          experiences={experiences}
+          genders={genders}
         />
-
       )}
-
     </>
   )
 }
-
 
 export default Mobile_Filter

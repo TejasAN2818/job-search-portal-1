@@ -56,7 +56,10 @@ import {
 import {
   autoSyncProfileToGoogleSheet,
   syncProfileToGoogleSheet,
+  sendJobApplicationToGoogleSheet,
 } from '../../../inputs/overall/Google_Sheet_Action'
+
+import WEBSITE_CONFIG from '../../../inputs/overall/Website_Config'
 
 
 function Mobile_Dashboard() {
@@ -92,6 +95,10 @@ function Mobile_Dashboard() {
 
   const [selectedJob, setSelectedJob] =
     useState(null)
+
+
+    const [pendingApplicationJob, setPendingApplicationJob] =
+  useState(null)
 
 
   // ============================================================
@@ -321,6 +328,65 @@ function Mobile_Dashboard() {
   //
   // ============================================================
 
+
+
+  const submitJobApplication = async (
+  job,
+  profileData = getProfileData()
+) => {
+  if (!job) return
+
+  const applicationData = {
+    profile: profileData,
+    job: job,
+    companyId: job.companyId || '',
+    jobJd: job.jobJd || '',
+    websiteName: WEBSITE_CONFIG.website.name,
+  }
+
+  console.log(
+    'Application data sent from React to Google Sheet:',
+    applicationData
+  )
+
+  try {
+    const result =
+      await sendJobApplicationToGoogleSheet(applicationData)
+
+    if (result?.success) {
+      console.log('Job application submitted successfully.')
+    } else {
+      console.error(
+        'Job application submission failed:',
+        result?.error
+      )
+    }
+  } catch (error) {
+    console.error('Job application error:', error)
+  }
+}
+
+const handleApplyClick = async (job) => {
+  const profileData = getProfileData()
+
+  const hasName =
+    String(profileData?.name || '').trim() !== ''
+
+  const hasPhone =
+    String(profileData?.phoneNo || '').trim() !== ''
+
+  const hasLocation =
+    String(profileData?.currentLocation || '').trim() !== ''
+
+  if (!hasName || !hasPhone || !hasLocation) {
+    setPendingApplicationJob(job)
+    setShowLoginCheck(true)
+    return
+  }
+
+  await submitJobApplication(job, profileData)
+}
+
   const handleLoginCheckComplete = async (
     updatedProfile
   ) => {
@@ -367,6 +433,17 @@ function Mobile_Dashboard() {
       )
 
     }
+
+    const jobToApply = pendingApplicationJob
+
+if (jobToApply) {
+  setPendingApplicationJob(null)
+
+  await submitJobApplication(
+    jobToApply,
+    updatedProfile
+  )
+}
 
   }
 
@@ -795,16 +872,13 @@ function Mobile_Dashboard() {
     return (
 
       <div className="min-h-screen bg-[#fffde8]">
-
-        <Mobile_JobDetails
-
-          job={selectedJob}
-
-          onBack={() =>
-            setSelectedJob(null)
-          }
-
-        />
+<Mobile_JobDetails
+  job={selectedJob}
+  onBack={() =>
+    setSelectedJob(null)
+  }
+  onApply={handleApplyClick}
+/>
 
 
         {showLoginCheck && (
@@ -1057,31 +1131,20 @@ function Mobile_Dashboard() {
 
       <main className="px-5 py-2">
 
-        <Mobile_JobList
-
-          jobs={Job_Data}
-
-          selectedFilters={
-            selectedFilters
-          }
-
-          onJobClick={(job) =>
-            setSelectedJob(job)
-          }
-
-          onCompleteProfile={() => {
-
-            setSidebarOpen(false)
-
-            setShowHome(false)
-
-            setShowProfile(true)
-
-            setSelectedJob(null)
-
-          }}
-
-        />
+     <Mobile_JobList
+  jobs={Job_Data}
+  selectedFilters={selectedFilters}
+  onJobClick={(job) =>
+    setSelectedJob(job)
+  }
+  onApply={handleApplyClick}
+  onCompleteProfile={() => {
+    setSidebarOpen(false)
+    setShowHome(false)
+    setShowProfile(true)
+    setSelectedJob(null)
+  }}
+/>
 
       </main>
 

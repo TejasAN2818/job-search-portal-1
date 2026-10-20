@@ -1,22 +1,114 @@
-import React, { useState } from 'react'
+
+import React, {
+  useEffect,
+  useState,
+} from 'react'
+
+import {
+  getProfileCompletionPercentage,
+} from '../../../../inputs/overall/Profile_Completion_Percentage'
+
 
 function Mobile_ProfileHeader({
+
   profileData = {},
+
   setProfileData,
+
   onBack,
+
   onEdit,
+
 }) {
 
-  const [showEditPopup, setShowEditPopup] =
-    useState(false)
 
-  const [editData, setEditData] = useState({
-    name: profileData.name || '',
-    phoneNo: profileData.phoneNo || '',
+  // =================================================
+  // PROFILE COMPLETION %
+  // =================================================
+
+  const profileCompletion =
+    getProfileCompletionPercentage(
+      profileData
+    )
+
+
+  // =================================================
+  // ANIMATED PROFILE COMPLETION
+  // =================================================
+
+  const [
+    animatedCompletion,
+    setAnimatedCompletion,
+  ] = useState(0)
+
+
+  useEffect(() => {
+
+    const timer = setTimeout(() => {
+
+      setAnimatedCompletion(
+        profileCompletion
+      )
+
+    }, 150)
+
+    return () => {
+      clearTimeout(timer)
+    }
+
+  }, [
+    profileCompletion,
+  ])
+
+
+  // =================================================
+  // CIRCULAR PROGRESS
+  // =================================================
+
+  const circleSize = 96
+
+  const circleRadius = 42
+
+  const circumference =
+    2 * Math.PI * circleRadius
+
+  const progressOffset =
+    circumference -
+    (
+      animatedCompletion / 100
+    ) * circumference
+
+
+  // =================================================
+  // EDIT POPUP STATE
+  // =================================================
+
+  const [
+    showEditPopup,
+    setShowEditPopup,
+  ] = useState(false)
+
+
+  const [
+    editData,
+    setEditData,
+  ] = useState({
+
+    name:
+      profileData.name || '',
+
+    phoneNo:
+      profileData.phoneNo || '',
+
     currentLocation:
       profileData.currentLocation || '',
-    jobRole: profileData.jobRole || '',
-    gender: profileData.gender || '',
+
+    jobRole:
+      profileData.jobRole || '',
+
+    gender:
+      profileData.gender || '',
+
   })
 
 
@@ -27,19 +119,34 @@ function Mobile_ProfileHeader({
   const handleEdit = () => {
 
     setEditData({
-      name: profileData.name || '',
-      phoneNo: profileData.phoneNo || '',
+
+      name:
+        profileData.name || '',
+
+      phoneNo:
+        profileData.phoneNo || '',
+
       currentLocation:
         profileData.currentLocation || '',
-      jobRole: profileData.jobRole || '',
-      gender: profileData.gender || '',
+
+      jobRole:
+        profileData.jobRole || '',
+
+      gender:
+        profileData.gender || '',
+
     })
+
 
     setShowEditPopup(true)
 
-    if (typeof onEdit === 'function') {
+
+    if (
+      typeof onEdit === 'function'
+    ) {
       onEdit()
     }
+
   }
 
 
@@ -47,11 +154,17 @@ function Mobile_ProfileHeader({
   // INPUT CHANGE
   // =================================================
 
-  const handleChange = (field, value) => {
+  const handleChange = (
+    field,
+    value
+  ) => {
 
     setEditData(prev => ({
+
       ...prev,
+
       [field]: value,
+
     }))
 
   }
@@ -63,21 +176,36 @@ function Mobile_ProfileHeader({
 
   const handleSave = () => {
 
-    if (typeof setProfileData === 'function') {
+    if (
+      typeof setProfileData === 'function'
+    ) {
 
       setProfileData(prev => ({
+
         ...prev,
-        name: editData.name,
-        phoneNo: editData.phoneNo,
+
+        name:
+          editData.name,
+
+        phoneNo:
+          editData.phoneNo,
+
         currentLocation:
           editData.currentLocation,
-        jobRole: editData.jobRole,
-        gender: editData.gender,
+
+        jobRole:
+          editData.jobRole,
+
+        gender:
+          editData.gender,
+
       }))
 
     }
 
+
     setShowEditPopup(false)
+
   }
 
 
@@ -85,31 +213,55 @@ function Mobile_ProfileHeader({
 
     <header className="w-full">
 
+
       {/* =================================================
-          BACK
+          STICKY BACK BUTTON
       ================================================= */}
 
       <button
         type="button"
         onClick={onBack}
         className="
+          fixed
+          left-3
+          top-3
+          z-[250]
           inline-flex
           items-center
-          h-[28px]
-          px-[12px]
+          justify-center
+          h-[36px]
+          px-[15px]
           rounded-full
-          bg-[#76d64f]
-          text-black
+          border
+          border-white/70
+          bg-gradient-to-r
+          from-[#76d64f]
+          to-[#43bd65]
+          text-white
           text-[13px]
-          font-medium
+          font-semibold
           leading-none
+          shadow-lg
+          shadow-green-900/20
+          ring-1
+          ring-black/5
+          backdrop-blur-sm
           active:scale-95
-          transition-transform
+          hover:shadow-xl
+          transition-all
+          duration-200
         "
       >
 
-        <span className="mr-[4px] text-[12px]">
-          &lt;
+        <span
+          className="
+            mr-[6px]
+            text-[17px]
+            leading-none
+            font-bold
+          "
+        >
+          &larr;
         </span>
 
         Back
@@ -123,64 +275,151 @@ function Mobile_ProfileHeader({
 
       <div
         className="
-          mt-[9px]
+          mt-[40px]
           flex
           items-center
           px-[14px]
         "
       >
 
+
         {/* =================================================
-            PROFILE PHOTO
+            PROFILE PHOTO + COMPLETION RING
         ================================================= */}
 
         <div
           className="
             relative
-            w-[86px]
-            h-[86px]
+            w-[100px]
+            h-[112px]
             shrink-0
-            rounded-full
-            border-[3px]
-            border-[#d6a62e]
-            bg-[#cfd2d4]
             flex
-            items-center
+            items-start
             justify-center
-            overflow-hidden
           "
         >
 
-          {/* HEAD */}
+
+          {/* =================================================
+              COMPLETION RING
+          ================================================= */}
+
+          <svg
+            width={circleSize}
+            height={circleSize}
+            viewBox="0 0 96 96"
+            className="
+              absolute
+              top-0
+              left-1/2
+              -translate-x-1/2
+              rotate-90
+            "
+          >
+
+            <circle
+              cx="48"
+              cy="48"
+              r={circleRadius}
+              fill="none"
+              stroke="#e5e7eb"
+              strokeWidth="3"
+            />
+
+
+            <circle
+              cx="48"
+              cy="48"
+              r={circleRadius}
+              fill="none"
+              stroke="#3511ff"
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={progressOffset}
+              className="
+                transition-all
+                duration-[1800ms]
+                ease-out
+              "
+            />
+
+          </svg>
+
+
+          {/* =================================================
+              PROFILE PHOTO
+          ================================================= */}
 
           <div
             className="
               absolute
-              top-[16px]
+              top-[7px]
               left-1/2
               -translate-x-1/2
-              w-[25px]
-              h-[25px]
+              w-[86px]
+              h-[86px]
               rounded-full
-              bg-white
+              bg-[#cfd2d4]
+              flex
+              items-center
+              justify-center
+              overflow-hidden
             "
-          />
+          >
+
+            <div
+              className="
+                absolute
+                top-[16px]
+                left-1/2
+                -translate-x-1/2
+                w-[25px]
+                h-[25px]
+                rounded-full
+                bg-white
+              "
+            />
 
 
-          {/* BODY */}
+            <div
+              className="
+                absolute
+                bottom-[9px]
+                left-1/2
+                -translate-x-1/2
+                w-[52px]
+                h-[31px]
+                rounded-t-full
+                bg-white
+              "
+            />
+
+          </div>
+
+
+          {/* =================================================
+              COMPLETION %
+          ================================================= */}
 
           <div
             className="
               absolute
-              bottom-[9px]
+              top-[88px]
               left-1/2
               -translate-x-1/2
-              w-[52px]
-              h-[31px]
-              rounded-t-full
+              px-1
               bg-white
+              text-[#3511ff]
+              text-[13px]
+              leading-[17px]
+              font-bold
+              whitespace-nowrap
+              z-10
             "
-          />
+          >
+            {animatedCompletion}%
+          </div>
 
         </div>
 
@@ -197,8 +436,6 @@ function Mobile_ProfileHeader({
           "
         >
 
-          {/* NAME */}
-
           <h1
             className="
               truncate
@@ -211,8 +448,6 @@ function Mobile_ProfileHeader({
             {profileData.name || 'Your Name'}
           </h1>
 
-
-          {/* PHONE */}
 
           <p
             className="
@@ -227,8 +462,6 @@ function Mobile_ProfileHeader({
             {profileData.phoneNo || 'Phone Number'}
           </p>
 
-
-          {/* DESIGNATION */}
 
           <div
             className="
@@ -264,8 +497,6 @@ function Mobile_ProfileHeader({
 
           </div>
 
-
-          {/* LOCATION */}
 
           <div
             className="
@@ -305,32 +536,46 @@ function Mobile_ProfileHeader({
 
 
         {/* =================================================
-            EDIT BUTTON
+            ATTRACTIVE EDIT BUTTON
         ================================================= */}
 
         <button
           type="button"
           onClick={handleEdit}
           aria-label="Edit profile"
+          title="Edit profile"
           className="
             ml-[8px]
             shrink-0
-            w-[32px]
-            h-[32px]
+            w-[40px]
+            h-[40px]
             rounded-full
-            bg-white
+            border
+            border-white/80
+            bg-gradient-to-br
+            from-[#8be65f]
+            via-[#62d45a]
+            to-[#26b879]
             flex
             items-center
             justify-center
-            text-black
+            text-white
+            shadow-md
+            shadow-green-600/25
+            ring-2
+            ring-green-100
+            hover:shadow-lg
+            hover:shadow-green-600/30
             active:scale-90
-            transition-transform
+            active:rotate-[-4deg]
+            transition-all
+            duration-200
           "
         >
 
           <svg
             viewBox="0 0 32 32"
-            className="w-[24px] h-[24px]"
+            className="w-[23px] h-[23px] drop-shadow-sm"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -426,10 +671,6 @@ function Mobile_ProfileHeader({
             "
           >
 
-            {/* =================================================
-                POPUP HEADER
-            ================================================= */}
-
             <div
               className="
                 flex
@@ -467,8 +708,6 @@ function Mobile_ProfileHeader({
               </div>
 
 
-              {/* CLOSE */}
-
               <button
                 type="button"
                 onClick={() =>
@@ -494,9 +733,7 @@ function Mobile_ProfileHeader({
             </div>
 
 
-            {/* =================================================
-                FORM
-            ================================================= */}
+            {/* FORM */}
 
             <div
               className="
@@ -506,8 +743,6 @@ function Mobile_ProfileHeader({
                 py-[16px]
               "
             >
-
-              {/* NAME */}
 
               <div className="mb-[13px]">
 
@@ -552,8 +787,6 @@ function Mobile_ProfileHeader({
               </div>
 
 
-              {/* PHONE */}
-
               <div className="mb-[13px]">
 
                 <label
@@ -596,8 +829,6 @@ function Mobile_ProfileHeader({
 
               </div>
 
-
-              {/* LOCATION */}
 
               <div className="mb-[13px]">
 
@@ -642,8 +873,6 @@ function Mobile_ProfileHeader({
               </div>
 
 
-              {/* DESIGNATION */}
-
               <div className="mb-[13px]">
 
                 <label
@@ -686,8 +915,6 @@ function Mobile_ProfileHeader({
 
               </div>
 
-
-              {/* GENDER */}
 
               <div className="mb-[5px]">
 
@@ -752,9 +979,7 @@ function Mobile_ProfileHeader({
             </div>
 
 
-            {/* =================================================
-                SAVE BUTTON
-            ================================================= */}
+            {/* SAVE BUTTON */}
 
             <div
               className="

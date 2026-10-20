@@ -13,6 +13,10 @@ import {
   PROFILE_COMPLETION_FIELDS,
 } from '../../../inputs/overall/profile_complition_logic'
 
+import {
+  getProfileCompletionPercentage,
+} from '../../../inputs/overall/Profile_Completion_Percentage'
+
 
 function Mobile_JobProfileCompletionCard({
   question,
@@ -692,39 +696,14 @@ function Mobile_JobProfileCompletionCard({
   // PROFILE COMPLETION %
   // ============================================================
 
-  const profileCompletion = useMemo(() => {
+  // ============================================================
+// PROFILE COMPLETION %
+// ============================================================
 
-    const requiredFields =
-      rankedFields.filter(
-        item => item.required
-      )
-
-
-    if (!requiredFields.length) {
-      return 100
-    }
-
-
-    const completedCount =
-      requiredFields.filter(
-        item =>
-          isCompletionItemCompleted(
-            item
-          )
-      ).length
-
-
-    return Math.round(
-      (
-        completedCount /
-        requiredFields.length
-      ) * 100
-    )
-
-  }, [
-    rankedFields,
-    profileData,
-  ])
+const profileCompletion =
+  getProfileCompletionPercentage(
+    profileData
+  )
 
 
   // ============================================================
@@ -990,9 +969,10 @@ function Mobile_JobProfileCompletionCard({
         className="
           w-full
           min-h-[171px]
-          rounded-[18px]
-          bg-[#76d64f]
-          p-2
+          rounded-[20px]
+          bg-gradient-to-br from-[#b5ec58] via-[#76d64f] to-[#08a34a]
+          p-[3px]
+          shadow-[0_8px_24px_rgba(34,197,94,0.12)]
         "
       >
 
@@ -1000,10 +980,10 @@ function Mobile_JobProfileCompletionCard({
           className="
             h-full
             min-h-[155px]
-            rounded-[15px]
+            rounded-[17px]
+            border border-white/80
             bg-white
-            px-3
-            py-3
+            px-3 py-4 sm:px-5
             flex
             flex-col
             justify-center
@@ -1017,12 +997,16 @@ function Mobile_JobProfileCompletionCard({
               w-[42px]
               h-[42px]
               rounded-full
-              bg-[#76d64f]
+              bg-gradient-to-br from-lime-300 to-emerald-500
+              border-2 border-white
+              ring-2 ring-emerald-100
+              shadow-sm
               flex
               items-center
               justify-center
               text-[20px]
               font-bold
+              text-white
             "
           >
             ✓
@@ -1070,19 +1054,20 @@ function Mobile_JobProfileCompletionCard({
       className="
         w-full
         min-h-[171px]
-        rounded-[18px]
-        bg-[#76d64f]
-        p-2
+        rounded-[20px]
+        bg-gradient-to-br from-[#b5ec58] via-[#76d64f] to-[#08a34a]
+        p-[3px]
+        shadow-[0_8px_24px_rgba(34,197,94,0.12)]
       "
     >
 
       <div
         className="
           min-h-[155px]
-          rounded-[15px]
+          rounded-[17px]
+          border border-white/80
           bg-white
-          px-3
-          py-3
+          px-3 py-3.5 sm:px-5 sm:py-4
         "
       >
 
@@ -1103,10 +1088,10 @@ function Mobile_JobProfileCompletionCard({
             <p
               className="
                 text-[9px]
-                font-semibold
-                text-gray-400
+                font-bold
+                text-emerald-600
                 uppercase
-                tracking-wide
+                tracking-[0.14em]
               "
             >
               Complete your profile
@@ -1116,9 +1101,10 @@ function Mobile_JobProfileCompletionCard({
             <h3
               className="
                 mt-[1px]
-                text-[13px]
+                text-[14px]
                 font-extrabold
-                text-black
+                tracking-tight
+                text-gray-950
               "
             >
               Profile question
@@ -1132,16 +1118,19 @@ function Mobile_JobProfileCompletionCard({
           <div
             className="
               shrink-0
-              w-[38px]
-              h-[38px]
+              w-[42px]
+              h-[42px]
               rounded-full
-              bg-[#76d64f]
+              bg-gradient-to-br from-lime-300 to-emerald-500
+              border-2 border-white
+              ring-2 ring-emerald-100
+              shadow-sm
               flex
               items-center
               justify-center
-              text-[9px]
+              text-[10px]
               font-extrabold
-              text-black
+              text-white
             "
           >
             {profileCompletion}%
@@ -1156,7 +1145,11 @@ function Mobile_JobProfileCompletionCard({
 
         <div
           className="
-            mt-2
+            mt-3
+            rounded-xl
+            border border-gray-100
+            bg-gray-50/90
+            px-2.5 py-2
             flex
             items-center
             gap-2
@@ -1166,10 +1159,11 @@ function Mobile_JobProfileCompletionCard({
           <div
             className="
               shrink-0
-              w-[25px]
-              h-[25px]
+              w-[27px]
+              h-[27px]
               rounded-full
-              bg-black
+              bg-gray-950
+              ring-2 ring-emerald-100
               text-white
               flex
               items-center
@@ -1185,9 +1179,9 @@ function Mobile_JobProfileCompletionCard({
           <p
             className="
               text-[11px]
-              leading-[14px]
+              leading-[15px]
               font-bold
-              text-black
+              text-gray-900
               line-clamp-2
             "
           >
@@ -1230,18 +1224,17 @@ function Mobile_JobProfileCompletionCard({
             className="
               mt-2
               w-full
-              h-[32px]
-              rounded-[9px]
-              border
-              border-gray-200
-              bg-gray-50
-              px-2
-              text-[10px]
-              text-black
+              h-[36px]
+              rounded-xl
+              border border-gray-200
+              bg-gray-50/80
+              px-3
+              text-[11px]
+              text-gray-900
               outline-none
-              focus:border-[#76d64f]
-              focus:ring-1
-              focus:ring-[#76d64f]
+              focus:border-emerald-500
+              focus:ring-2
+              focus:ring-emerald-100
             "
           />
 
@@ -1279,16 +1272,17 @@ function Mobile_JobProfileCompletionCard({
                   }
                   className={`
                     shrink-0
-                    h-[30px]
-                    px-3
+                    h-[32px]
+                    px-3.5
                     rounded-full
                     border
-                    text-[9px]
+                    text-[10px]
                     font-semibold
+                    transition-all duration-200 active:scale-95
                     ${
                       answer === option
-                        ? 'bg-[#76d64f] border-[#76d64f] text-black'
-                        : 'bg-gray-50 border-gray-200 text-gray-700'
+                        ? 'bg-gradient-to-r from-lime-300 to-emerald-400 border-emerald-400 text-gray-950 shadow-sm'
+                        : 'bg-white border-gray-200 text-gray-600 hover:border-emerald-300'
                     }
                   `}
                 >
@@ -1330,15 +1324,15 @@ function Mobile_JobProfileCompletionCard({
               className="
                 flex-1
                 min-w-0
-                h-[30px]
-                rounded-[9px]
-                border
-                border-gray-200
-                bg-gray-50
-                px-2
-                text-[10px]
+                h-[36px]
+                rounded-xl
+                border border-gray-200
+                bg-gray-50/80
+                px-2.5
+                text-[11px]
                 outline-none
-                focus:border-[#76d64f]
+                focus:border-emerald-500
+                focus:ring-2 focus:ring-emerald-100
               "
             />
 
@@ -1353,15 +1347,17 @@ function Mobile_JobProfileCompletionCard({
                 )
               }
               className="
-                w-[105px]
-                h-[30px]
-                rounded-[9px]
-                border
-                border-gray-200
-                bg-gray-50
-                px-1
-                text-[9px]
+                w-[112px]
+                shrink-0
+                h-[36px]
+                rounded-xl
+                border border-gray-200
+                bg-gray-50/80
+                px-2
+                text-[10px]
                 outline-none
+                focus:border-emerald-500
+                focus:ring-2 focus:ring-emerald-100
               "
             >
 
@@ -1395,10 +1391,10 @@ function Mobile_JobProfileCompletionCard({
 
         <div
           className="
-            mt-2
+            mt-3
             flex
             items-center
-            gap-1
+            gap-2
           "
         >
 
@@ -1409,13 +1405,16 @@ function Mobile_JobProfileCompletionCard({
             }
             className="
               flex-1
-              h-[28px]
+              h-[35px]
               rounded-full
-              bg-[#76d64f]
-              text-[10px]
-              font-bold
-              text-black
-              active:scale-95
+              bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-400
+              text-[11px]
+              font-extrabold
+              text-gray-950
+              shadow-sm
+              transition-all duration-200
+              hover:shadow-md
+              active:scale-[0.98]
             "
           >
             Save & Continue
@@ -1432,14 +1431,18 @@ function Mobile_JobProfileCompletionCard({
 
             }}
             className="
-              h-[28px]
-              px-3
+              h-[35px]
+              px-3.5
               rounded-full
-              bg-black
+              border border-gray-800
+              bg-gray-950
               text-white
-              text-[9px]
+              text-[10px]
               font-bold
-              active:scale-95
+              shadow-sm
+              transition-all duration-200
+              hover:bg-gray-800
+              active:scale-[0.98]
               whitespace-nowrap
             "
           >

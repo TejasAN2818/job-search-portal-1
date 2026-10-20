@@ -1,3 +1,4 @@
+
 // ============================================================
 // GOOGLE SHEET ACTION
 // ============================================================
@@ -19,35 +20,34 @@
 // ============================================================
 // GOOGLE APPS SCRIPT URL
 // ============================================================
-//
-// IMPORTANT:
-// After deploying Google Apps Script as Web App,
-// paste the Web App URL here.
-//
-// Example:
-// https://script.google.com/macros/s/XXXXXXXX/exec
-//
-// ============================================================
+
+
+import WEBSITE_CONFIG from './Website_Config'
 
 export const GOOGLE_SHEET_API_URL =
   'https://script.google.com/macros/s/AKfycbyGZ4_2w5pm4__7ZnLwAndDx6hUmjUp9HnjC_nQcKTc5wJ1dfoj08TtwYEgE6a4xikd_Q/exec'
 
 
-// ===========================================================
+// ============================================================
 // SEND DATA TO GOOGLE SHEET
-// ===========================================================
+// ============================================================
 
 export const sendToGoogleSheet = async (data) => {
   try {
     if (
       !GOOGLE_SHEET_API_URL ||
       GOOGLE_SHEET_API_URL ===
-        'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL'
+      'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL'
     ) {
       throw new Error(
         'Google Apps Script URL is not configured.'
       )
     }
+
+    console.log(
+      'Data sent from React to Google Sheet:',
+      data
+    )
 
     const response = await fetch(
       GOOGLE_SHEET_API_URL,
@@ -82,7 +82,6 @@ export const sendToGoogleSheet = async (data) => {
     }
 
   } catch (error) {
-
     console.error(
       'Failed to send data to Google Sheet:',
       error
@@ -110,7 +109,6 @@ export const sendToGoogleSheet = async (data) => {
 export const isProfileReadyForGoogleSheet = (
   profileData
 ) => {
-
   if (!profileData) {
     return false
   }
@@ -157,26 +155,19 @@ export const isProfileReadyForGoogleSheet = (
 export const syncProfileToGoogleSheet = async (
   profileData
 ) => {
-
   if (
-    !isProfileReadyForGoogleSheet(
-      profileData
-    )
+    !isProfileReadyForGoogleSheet(profileData)
   ) {
-
     return {
       success: false,
-      error:
-        'Profile is missing required details.',
+      error: 'Profile is missing required details.',
     }
   }
 
   return sendToGoogleSheet({
-
     action: 'profile_sync',
-
     profile: profileData,
-
+    websiteName: WEBSITE_CONFIG.website.name,
   })
 }
 
@@ -195,9 +186,7 @@ export const syncProfileToGoogleSheet = async (
 export const autoSyncProfileToGoogleSheet = async (
   getProfileData
 ) => {
-
   try {
-
     const profileData =
       getProfileData()
 
@@ -206,7 +195,6 @@ export const autoSyncProfileToGoogleSheet = async (
         profileData
       )
     ) {
-
       return {
         success: false,
         skipped: true,
@@ -220,7 +208,6 @@ export const autoSyncProfileToGoogleSheet = async (
     )
 
   } catch (error) {
-
     console.error(
       'Automatic profile sync failed:',
       error
@@ -237,19 +224,47 @@ export const autoSyncProfileToGoogleSheet = async (
 // ============================================================
 // SEND JOB APPLICATION
 // ============================================================
+//
+// Additional application fields:
+// - companyId
+// - jobJd
+// - websiteName
+//
+// Existing application data is preserved.
+//
+// ============================================================
+
 
 export const sendJobApplicationToGoogleSheet = async (
   applicationData
 ) => {
+  const {
+    companyId,
+    jobJd,
+    ...remainingData
+  } = applicationData || {}
 
-  return sendToGoogleSheet({
-
+  const payload = {
     action: 'job_application',
 
-    ...applicationData,
+    ...remainingData,
 
-  })
+    // Always read the name from Website_Config.jsx
+    websiteName: WEBSITE_CONFIG.website.name,
+
+    companyId: companyId || '',
+
+    jobJd: jobJd || '',
+  }
+
+  console.log(
+    'Job application payload:',
+    payload
+  )
+
+  return sendToGoogleSheet(payload)
 }
+
 
 
 // ============================================================
@@ -259,12 +274,8 @@ export const sendJobApplicationToGoogleSheet = async (
 export const sendJobPostToGoogleSheet = async (
   jobData
 ) => {
-
   return sendToGoogleSheet({
-
     action: 'job_post',
-
     ...jobData,
-
   })
 }

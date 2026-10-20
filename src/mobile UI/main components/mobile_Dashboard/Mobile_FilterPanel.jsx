@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react'
 
 function Mobile_FilterPanel({
@@ -5,22 +6,19 @@ function Mobile_FilterPanel({
   selectedFilters,
   onFilterChange,
   onClear,
-
-  locations,
-  categories,
-  workModes,
-  employmentTypes,
-  shifts,
-  experiences,
-  genders,
+  locations = [],
+  categories = [],
+  workModes = [],
+  employmentTypes = [],
+  shifts = [],
+  experiences = [],
+  genders = [],
 }) {
-
   const [activeFilter, setActiveFilter] = useState('Date Posted')
 
-
-  // =====================================================
-  // FILTER MENU
-  // =====================================================
+  // ============================================================
+  // FILTER MENU — EXISTING OPTIONS PRESERVED
+  // ============================================================
 
   const filters = [
     'Date Posted',
@@ -35,22 +33,12 @@ function Mobile_FilterPanel({
     'Sort By',
   ]
 
-
-  // =====================================================
-  // DATE OPTIONS
-  // =====================================================
-
   const dateOptions = [
     'All',
     'Last 24 hours',
     'Last 3 days',
     'Last 7 days',
   ]
-
-
-  // =====================================================
-  // SALARY OPTIONS
-  // =====================================================
 
   const salaryOptions = [
     'All',
@@ -60,810 +48,702 @@ function Mobile_FilterPanel({
     'Above ₹40,000',
   ]
 
+  const experienceOptions = [...experiences]
 
-  // =====================================================
-  // EXPERIENCE OPTIONS
-  // =====================================================
-
-  const experienceOptions = [
-    ...experiences,
+  const sortOptions = [
+    'Newest first',
+    'Oldest first',
+    'Salary: High to Low',
+    'Salary: Low to High',
   ]
 
-
-  // =====================================================
-  // APPLY HANDLER
-  // =====================================================
+  // ============================================================
+  // APPLY HANDLER — EXISTING BEHAVIOR PRESERVED
+  // ============================================================
 
   const handleApply = () => {
     onClose()
   }
 
+  // ============================================================
+  // ICONS — MATCH DESKTOP DESIGN
+  // ============================================================
 
-  // =====================================================
-  // RADIO OPTION COMPONENT
-  // =====================================================
+  const FilterIcon = ({ filter, size = 18 }) => {
+    const common = {
+      width: size,
+      height: size,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+      className: 'shrink-0',
+      'aria-hidden': true,
+    }
+
+    switch (filter) {
+      case 'Date Posted':
+        return (
+          <svg {...common}>
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M16 3v4M8 3v4M3 10h18" />
+            <path d="M8 14h2M14 14h2M8 17h2" />
+          </svg>
+        )
+
+      case 'Location':
+        return (
+          <svg {...common}>
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+        )
+
+      case 'Salary':
+        return (
+          <svg {...common}>
+            <path d="M6 6h12M6 10h12M9 6c5 0 5 7 0 7H6l8 7" />
+          </svg>
+        )
+
+      case 'Work Mode':
+        return (
+          <svg {...common}>
+            <rect x="3" y="7" width="18" height="14" rx="2" />
+            <path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" />
+          </svg>
+        )
+
+      case 'Work Type':
+        return (
+          <svg {...common}>
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+          </svg>
+        )
+
+      case 'Work Shift':
+        return (
+          <svg {...common}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        )
+
+      case 'Department':
+        return (
+          <svg {...common}>
+            <path d="M3 21h18M5 21V7h9v14M14 11h5v10" />
+            <path d="M8 10h3M8 14h3M8 18h3M17 15h1M17 18h1" />
+          </svg>
+        )
+
+      case 'Experience':
+        return (
+          <svg {...common}>
+            <path d="M4 20V13M10 20V9M16 20V5M22 20V2" />
+            <path d="m3 9 6-4 5 1 7-5" />
+          </svg>
+        )
+
+      case 'Gender':
+        return (
+          <svg {...common}>
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2Z" />
+          </svg>
+        )
+
+      case 'Sort By':
+        return (
+          <svg {...common}>
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+        )
+
+      default:
+        return null
+    }
+  }
+
+  const getIconColor = filter => {
+    switch (filter) {
+      case 'Date Posted':
+      case 'Department':
+      case 'Sort By':
+        return 'text-yellow-600'
+
+      case 'Salary':
+        return 'text-yellow-500'
+
+      case 'Location':
+      case 'Work Mode':
+      case 'Work Type':
+      case 'Experience':
+      case 'Gender':
+        return 'text-green-700'
+
+      default:
+        return 'text-gray-700'
+    }
+  }
+
+  // ============================================================
+  // RADIO OPTION — MOBILE TOUCH FRIENDLY
+  // ============================================================
 
   const FilterOption = ({
     name,
     value,
     checked,
     onChange,
-  }) => {
-
-    return (
-      <label
+  }) => (
+    <label
+      className="
+        group
+        flex
+        items-center
+        gap-3
+        min-h-[44px]
+        px-3
+        py-2
+        rounded-xl
+        cursor-pointer
+        transition-colors
+        hover:bg-yellow-50
+        active:bg-green-50
+      "
+    >
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
         className="
-          flex
-          items-center
-          gap-3
-          min-h-[42px]
-          py-1
+          appearance-none
+          relative
+          shrink-0
+          w-[18px]
+          h-[18px]
+          rounded-full
+          border-2
+          border-gray-300
+          bg-white
+          checked:border-green-700
+          checked:bg-green-700
+          checked:shadow-[inset_0_0_0_4px_white]
           cursor-pointer
+          transition-all
         "
-      >
+      />
 
-        <input
-          type="radio"
-          name={name}
-          value={value}
-          checked={checked}
-          onChange={onChange}
-          className="
-            appearance-none
-            shrink-0
-            w-[20px]
-            h-[20px]
-            rounded-full
-            border-2
-            border-gray-400
-            checked:border-black
-            checked:bg-black
-            relative
-          "
-        />
-
-        <span className="
+      <span
+        className={`
+          min-w-0
           text-[13px]
-          text-black
-          leading-4
-        ">
-          {value}
-        </span>
+          leading-5
+          break-words
+          ${
+            checked
+              ? 'font-semibold text-green-900'
+              : 'font-medium text-gray-700'
+          }
+        `}
+      >
+        {value}
+      </span>
+    </label>
+  )
 
-      </label>
-    )
-  }
+  // ============================================================
+  // FILTER HEADING AND OPTIONS
+  // ============================================================
 
-
-  // =====================================================
-  // DATE POSTED
-  // =====================================================
-
-  const renderDatePosted = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Date Posted
+  const FilterHeading = ({ children }) => (
+    <div className="mb-4">
+      <h3 className="text-[16px] font-extrabold text-gray-950 tracking-tight">
+        {children}
       </h3>
 
-      <div className="space-y-1">
-
-        {dateOptions.map(option => (
-
-          <FilterOption
-            key={option}
-            name="datePosted"
-            value={option}
-            checked={
-              selectedFilters.datePosted === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'datePosted',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
+      <div className="mt-2 h-[3px] w-10 rounded-full bg-yellow-400" />
     </div>
   )
 
-
-  // =====================================================
-  // LOCATION
-  // =====================================================
-
-  const renderLocation = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Location
-      </h3>
+  const renderOptions = (title, filterKey, options) => (
+    <div className="w-full">
+      <FilterHeading>{title}</FilterHeading>
 
       <div className="space-y-1">
-
-        {locations.map(option => (
-
+        {options.map(option => (
           <FilterOption
             key={option}
-            name="location"
+            name={filterKey}
             value={option}
-            checked={
-              selectedFilters.location === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'location',
-                option
-              )
-            }
+            checked={selectedFilters?.[filterKey] === option}
+            onChange={() => onFilterChange(filterKey, option)}
           />
-
         ))}
-
       </div>
-
     </div>
   )
 
-
-  // =====================================================
-  // SALARY
-  // =====================================================
-
-  const renderSalary = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Salary
-      </h3>
-
-      <div className="space-y-1">
-
-        {salaryOptions.map(option => (
-
-          <FilterOption
-            key={option}
-            name="salary"
-            value={option}
-            checked={
-              selectedFilters.salary === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'salary',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // WORK MODE
-  // =====================================================
-
-  const renderWorkMode = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Work Mode
-      </h3>
-
-      <div className="space-y-1">
-
-        {workModes.map(option => (
-
-          <FilterOption
-            key={option}
-            name="workMode"
-            value={option}
-            checked={
-              selectedFilters.workMode === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'workMode',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // WORK TYPE
-  // =====================================================
-
-  const renderWorkType = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Work Type
-      </h3>
-
-      <div className="space-y-1">
-
-        {employmentTypes.map(option => (
-
-          <FilterOption
-            key={option}
-            name="employmentType"
-            value={option}
-            checked={
-              selectedFilters.employmentType === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'employmentType',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // WORK SHIFT
-  // =====================================================
-
-  const renderWorkShift = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Work Shift
-      </h3>
-
-      <div className="space-y-1">
-
-        {shifts.map(option => (
-
-          <FilterOption
-            key={option}
-            name="shift"
-            value={option}
-            checked={
-              selectedFilters.shift === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'shift',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // DEPARTMENT
-  // =====================================================
-
-  const renderDepartment = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Department
-      </h3>
-
-      <div className="space-y-1">
-
-        {categories.map(option => (
-
-          <FilterOption
-            key={option}
-            name="category"
-            value={option}
-            checked={
-              selectedFilters.category === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'category',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // EXPERIENCE
-  // =====================================================
-
-  const renderExperience = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Experience
-      </h3>
-
-      <div className="space-y-1">
-
-        {experienceOptions.map(option => (
-
-          <FilterOption
-            key={option}
-            name="experience"
-            value={option}
-            checked={
-              selectedFilters.experience === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'experience',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // GENDER
-  // =====================================================
-
-  const renderGender = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Gender
-      </h3>
-
-      <div className="space-y-1">
-
-        {genders.map(option => (
-
-          <FilterOption
-            key={option}
-            name="gender"
-            value={option}
-            checked={
-              selectedFilters.gender === option
-            }
-            onChange={() =>
-              onFilterChange(
-                'gender',
-                option
-              )
-            }
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // SORT BY
-  // =====================================================
-
-  const renderSortBy = () => (
-
-    <div>
-
-      <h3 className="
-        text-[15px]
-        font-bold
-        text-black
-        mb-3
-      ">
-        Sort By
-      </h3>
-
-      <div className="space-y-1">
-
-        {[
-          'Newest first',
-          'Oldest first',
-          'Salary: High to Low',
-          'Salary: Low to High',
-        ].map(option => (
-
-          <FilterOption
-            key={option}
-            name="sortBy"
-            value={option}
-            checked={false}
-            onChange={() => {}}
-          />
-
-        ))}
-
-      </div>
-
-    </div>
-  )
-
-
-  // =====================================================
-  // ACTIVE CONTENT
-  // =====================================================
+  // ============================================================
+  // FILTER CONTENT — EXISTING KEYS PRESERVED
+  // ============================================================
 
   const renderContent = () => {
-
     switch (activeFilter) {
-
       case 'Date Posted':
-        return renderDatePosted()
+        return renderOptions(
+          'Date Posted',
+          'datePosted',
+          dateOptions
+        )
 
       case 'Location':
-        return renderLocation()
+        return renderOptions(
+          'Location',
+          'location',
+          locations
+        )
 
       case 'Salary':
-        return renderSalary()
+        return renderOptions(
+          'Salary',
+          'salary',
+          salaryOptions
+        )
 
       case 'Work Mode':
-        return renderWorkMode()
+        return renderOptions(
+          'Work Mode',
+          'workMode',
+          workModes
+        )
 
       case 'Work Type':
-        return renderWorkType()
+        return renderOptions(
+          'Work Type',
+          'employmentType',
+          employmentTypes
+        )
 
       case 'Work Shift':
-        return renderWorkShift()
+        return renderOptions(
+          'Work Shift',
+          'shift',
+          shifts
+        )
 
       case 'Department':
-        return renderDepartment()
+        return renderOptions(
+          'Department',
+          'category',
+          categories
+        )
 
       case 'Experience':
-        return renderExperience()
+        return renderOptions(
+          'Experience',
+          'experience',
+          experienceOptions
+        )
 
       case 'Gender':
-        return renderGender()
+        return renderOptions(
+          'Gender',
+          'gender',
+          genders
+        )
 
       case 'Sort By':
-        return renderSortBy()
+        return (
+          <div>
+            <FilterHeading>Sort By</FilterHeading>
+
+            <div className="space-y-1">
+              {sortOptions.map(option => (
+                <FilterOption
+                  key={option}
+                  name="sortBy"
+                  value={option}
+                  checked={false}
+                  onChange={() => {}}
+                />
+              ))}
+            </div>
+
+            <p className="mt-3 px-3 text-[11px] leading-4 text-gray-400">
+              Sorting behavior remains unchanged from your existing code.
+            </p>
+          </div>
+        )
 
       default:
         return null
     }
-
   }
 
+  // ============================================================
+  // MOBILE BOTTOM SHEET
+  // ============================================================
 
   return (
     <>
-
-      {/* =====================================================
-          OVERLAY
-      ===================================================== */}
-
+      {/* OVERLAY */}
       <div
         className="
           fixed
           inset-0
           z-40
-          bg-black/40
-          backdrop-blur-[1px]
+          bg-gray-950/45
+          backdrop-blur-[3px]
+          animate-[filterFadeIn_180ms_ease-out]
         "
         onClick={onClose}
       />
 
-
-      {/* =====================================================
-          BOTTOM FILTER PANEL
-      ===================================================== */}
-
-      <div className="
-        fixed
-        bottom-0
-        left-0
-        right-0
-        z-50
-        h-[78vh]
-        sm:h-[70vh]
-        bg-white
-        rounded-t-[22px]
-        shadow-2xl
-        overflow-hidden
-        flex
-        flex-col
-      ">
-
-
-        {/* =================================================
-            PANEL HEADER
-        ================================================= */}
-
-        <div className="
-          shrink-0
-          h-[58px]
-          px-4
-          border-b
-          border-gray-200
-          flex
-          items-center
-          justify-between
+      {/* FILTER PANEL */}
+      <div
+        className="
+          fixed
+          bottom-0
+          left-0
+          right-0
+          z-50
+          h-[82dvh]
+          max-h-[760px]
+          min-h-[380px]
           bg-white
-        ">
+          rounded-t-[24px]
+          border
+          border-gray-200
+          shadow-[0_-12px_40px_rgba(0,0,0,0.16)]
+          overflow-hidden
+          flex
+          flex-col
+          animate-[filterSlideUp_240ms_cubic-bezier(0.22,1,0.36,1)]
+          pb-[env(safe-area-inset-bottom)]
+        "
+      >
+        {/* HEADER */}
+        <div
+          className="
+            relative
+            shrink-0
+            min-h-[64px]
+            px-4
+            border-b
+            border-gray-100
+            flex
+            items-center
+            justify-between
+            bg-gradient-to-r
+            from-yellow-300
+            via-yellow-400
+            to-yellow-300
+          "
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className="
+                w-10
+                h-10
+                shrink-0
+                rounded-xl
+                bg-green-700
+                flex
+                items-center
+                justify-center
+                shadow-sm
+              "
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 4h18l-7 8v6l-4 2v-8L3 4Z"
+                  stroke="#FACC15"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
 
-          <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-extrabold text-gray-950 tracking-tight">
+                Filters
+              </h2>
 
-            <h2 className="
-              text-[17px]
-              font-bold
-              text-black
-            ">
-              Filters
-            </h2>
-
+              <p className="mt-0.5 text-[10px] font-medium text-gray-800">
+                Refine your job search
+              </p>
+            </div>
           </div>
-
 
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close filters"
             className="
-              w-[32px]
-              h-[32px]
+              w-9
+              h-9
+              shrink-0
               rounded-full
-              bg-gray-100
+              bg-black
+              text-white
               flex
               items-center
               justify-center
-              text-[18px]
-              text-black
+              text-[22px]
+              leading-none
+              shadow-sm
+              hover:bg-gray-800
               active:scale-95
+              transition-all
             "
           >
             ×
           </button>
-
         </div>
 
+        {/* FILTER NAVIGATION AND OPTIONS */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* LEFT FILTER MENU */}
+          <div
+            className="
+              w-[108px]
+              min-[390px]:w-[120px]
+              shrink-0
+              bg-gray-50
+              border-r
+              border-gray-200
+              overflow-y-auto
+              overscroll-y-contain
+              scrollbar-hide
+              py-2
+            "
+          >
+            {filters.map(filter => {
+              const isActive = activeFilter === filter
 
-        {/* =================================================
-            FILTER CONTENT
-        ================================================= */}
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setActiveFilter(filter)}
+                  aria-pressed={isActive}
+                  className={`
+                    relative
+                    w-full
+                    min-h-[68px]
+                    px-1.5
+                    py-2
+                    flex
+                    flex-col
+                    items-center
+                    justify-center
+                    gap-1.5
+                    text-center
+                    transition-all
+                    duration-200
+                    ${
+                      isActive
+                        ? 'bg-white text-gray-950'
+                        : 'text-gray-500 hover:bg-yellow-50/70'
+                    }
+                  `}
+                >
+                  {/* ACTIVE INDICATOR */}
+                  {isActive && (
+                    <span
+                      className="
+                        absolute
+                        left-0
+                        top-1/2
+                        -translate-y-1/2
+                        w-[4px]
+                        h-[34px]
+                        bg-green-700
+                        rounded-r-full
+                      "
+                    />
+                  )}
 
-        <div className="
-          flex
-          flex-1
-          min-h-0
-        ">
+                  <span
+                    className={`
+                      w-8
+                      h-8
+                      rounded-xl
+                      flex
+                      items-center
+                      justify-center
+                      transition-all
+                      ${
+                        isActive
+                          ? 'bg-yellow-100 shadow-sm'
+                          : 'bg-transparent'
+                      }
+                    `}
+                  >
+                    <span className={getIconColor(filter)}>
+                      <FilterIcon filter={filter} size={18} />
+                    </span>
+                  </span>
 
-
-          {/* ===============================================
-              LEFT MENU
-          =============================================== */}
-
-          <div className="
-            w-[125px]
-            sm:w-[150px]
-            shrink-0
-            bg-gray-100
-            overflow-y-auto
-            scrollbar-hide
-            py-2
-          ">
-
-            {filters.map(filter => (
-
-              <button
-                key={filter}
-                type="button"
-                onClick={() =>
-                  setActiveFilter(filter)
-                }
-                className={`
-                  relative
-                  w-full
-                  min-h-[48px]
-                  px-3
-                  text-left
-                  text-[12px]
-                  sm:text-[13px]
-                  font-semibold
-                  transition-colors
-                  ${
-                    activeFilter === filter
-                      ? 'bg-white text-black'
-                      : 'text-gray-600'
-                  }
-                `}
-              >
-
-                {/* Active indicator */}
-
-                {activeFilter === filter && (
-
-                  <span className="
-                    absolute
-                    left-0
-                    top-1/2
-                    -translate-y-1/2
-                    w-[3px]
-                    h-[28px]
-                    bg-[#76d64f]
-                    rounded-r-full
-                  " />
-
-                )}
-
-                {filter}
-
-              </button>
-
-            ))}
-
+                  <span
+                    className={`
+                      text-[10px]
+                      leading-3
+                      font-semibold
+                      break-words
+                      ${
+                        isActive
+                          ? 'text-gray-950'
+                          : 'text-gray-500'
+                      }
+                    `}
+                  >
+                    {filter}
+                  </span>
+                </button>
+              )
+            })}
           </div>
 
-
-          {/* ===============================================
-              RIGHT OPTIONS
-          =============================================== */}
-
-          <div className="
-            flex-1
-            min-w-0
-            bg-white
-            overflow-y-auto
-            px-4
-            py-5
-            scrollbar-hide
-          ">
-
+          {/* RIGHT OPTIONS AREA */}
+          <div
+            key={activeFilter}
+            className="
+              flex-1
+              min-w-0
+              min-h-0
+              bg-white
+              overflow-y-auto
+              overscroll-y-contain
+              px-3
+              min-[390px]:px-4
+              py-5
+              scrollbar-hide
+              animate-[filterContentIn_160ms_ease-out]
+            "
+          >
             {renderContent()}
-
           </div>
-
         </div>
 
-
-        {/* =================================================
-            BOTTOM ACTION BAR
-        ================================================= */}
-
-        <div className="
-          shrink-0
-          h-[65px]
-          px-4
-          border-t
-          border-gray-200
-          bg-white
-          flex
-          items-center
-          justify-between
-          gap-4
-        ">
-
+        {/* FOOTER ACTIONS */}
+        <div
+          className="
+            relative
+            z-10
+            shrink-0
+            min-h-[76px]
+            px-4
+            py-3
+            border-t
+            border-gray-200
+            bg-white
+            flex
+            items-center
+            gap-3
+            shadow-[0_-4px_12px_rgba(15,23,42,0.03)]
+          "
+        >
           <button
             type="button"
             onClick={onClear}
             className="
               flex-1
-              h-[40px]
-              rounded-full
+              h-[44px]
+              rounded-xl
               border
               border-gray-300
+              bg-white
               text-[13px]
-              font-semibold
-              text-black
+              font-bold
+              text-gray-800
+              hover:bg-yellow-50
+              hover:border-yellow-400
               active:scale-[0.98]
+              transition-all
+              duration-200
             "
           >
             Clear All
           </button>
-
 
           <button
             type="button"
             onClick={handleApply}
             className="
               flex-1
-              h-[40px]
-              rounded-full
-              bg-[#76d64f]
-              text-[14px]
-              font-bold
-              text-black
+              h-[44px]
+              rounded-xl
+              bg-gradient-to-r
+              from-green-600
+              to-green-700
+              text-[13px]
+              font-extrabold
+              text-white
+              shadow-[0_4px_12px_rgba(22,101,52,0.20)]
+              hover:from-green-700
+              hover:to-green-800
               active:scale-[0.98]
+              transition-all
+              duration-200
             "
           >
             Apply Filters
           </button>
-
         </div>
-
       </div>
 
+      {/* PANEL ANIMATIONS */}
+      <style>{`
+        @keyframes filterFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes filterSlideUp {
+          from {
+            opacity: 0.7;
+            transform: translateY(28px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes filterContentIn {
+          from {
+            opacity: 0.5;
+            transform: translateY(4px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .animate-\\[filterFadeIn_180ms_ease-out\\],
+          .animate-\\[filterSlideUp_240ms_cubic-bezier\\(0\\.22\\,1\\,0\\.36\\,1\\)\\],
+          .animate-\\[filterContentIn_160ms_ease-out\\] {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </>
   )
 }
