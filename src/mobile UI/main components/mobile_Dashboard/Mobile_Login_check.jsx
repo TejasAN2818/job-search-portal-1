@@ -20,12 +20,13 @@ function Mobile_Login_check({ onComplete }) {
 
   const genderOptions = ['Male', 'Female', 'Other']
 
+  // MOBILE NUMBER INPUT - ALLOW ALL CHARACTERS
   const handlePhoneChange = (e) => {
-    const value = e.target.value.replace(/\D/g, '').slice(0, 10)
-    setPhoneNo(value)
+    setPhoneNo(e.target.value)
     setError('')
   }
 
+  // FORM SUBMISSION
   const handleSubmit = (e) => {
     e.preventDefault()
 
@@ -41,11 +42,6 @@ function Mobile_Login_check({ onComplete }) {
 
     if (!cleanPhone) {
       setError('Please enter your mobile number.')
-      return
-    }
-
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      setError('Please enter a valid 10-digit mobile number.')
       return
     }
 
@@ -157,11 +153,9 @@ function Mobile_Login_check({ onComplete }) {
 
           {/* SMALL HEADING */}
           <div className="mb-2 shrink-0 text-center">
-           
-
-          <h2 className="text-[14px] font-extrabold leading-[17px] text-white">
-  Please Enter the <span className="text-yellow-400">Basic Details</span>
-</h2>
+            <h2 className="text-[14px] font-extrabold leading-[17px] text-white">
+              Please Enter the <span className="text-yellow-400">Basic Details</span>
+            </h2>
 
             <p className="mt-1 text-[9px] leading-3 text-slate-400">
               Find opportunities that match you.
@@ -241,7 +235,7 @@ function Mobile_Login_check({ onComplete }) {
                   inputMode="numeric"
                   value={phoneNo}
                   onChange={handlePhoneChange}
-                  placeholder="10-digit mobile number"
+                  placeholder="Enter mobile number"
                   autoComplete="tel"
                   className={inputClass}
                 />

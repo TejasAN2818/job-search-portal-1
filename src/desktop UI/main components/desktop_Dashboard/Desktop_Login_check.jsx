@@ -28,10 +28,6 @@ function Desktop_Login_check({ onComplete }) {
     if (!name.trim()) return 'Please enter your name.'
     if (!phoneNo.trim()) return 'Please enter your mobile number.'
 
-    if (!/^[6-9]\d{9}$/.test(phoneNo.trim())) {
-      return 'Please enter a valid 10-digit mobile number.'
-    }
-
     if (!currentLocation.trim()) {
       return 'Please enter your current location.'
     }
@@ -70,14 +66,17 @@ function Desktop_Login_check({ onComplete }) {
     setButtonEscaped(false)
   }
 
+  // ============================================================
+  // MOBILE NUMBER INPUT - ALLOW ALL CHARACTERS
+  // ============================================================
+
   const handlePhoneChange = (e) => {
-    const value = e.target.value.replace(/\D/g, '').slice(0, 10)
-    setPhoneNo(value)
+    setPhoneNo(e.target.value)
     clearError()
   }
 
   // ============================================================
-  // SUBMIT — EXISTING LOGIC PRESERVED
+  // SUBMIT
   // ============================================================
 
   const handleSubmit = (e) => {
@@ -96,12 +95,6 @@ function Desktop_Login_check({ onComplete }) {
 
     if (!cleanPhone) {
       setError('Please enter your mobile number.')
-      setButtonEscaped(false)
-      return
-    }
-
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      setError('Please enter a valid 10-digit mobile number.')
       setButtonEscaped(false)
       return
     }
@@ -125,6 +118,7 @@ function Desktop_Login_check({ onComplete }) {
 
     if (!saved) {
       setError('Unable to save your details. Please try again.')
+      setButtonEscaped(false)
       return
     }
 
@@ -241,13 +235,22 @@ function Desktop_Login_check({ onComplete }) {
                 </label>
 
                 <div className="relative">
-                  <svg viewBox="0 0 24 24" fill="none"
-                    className={iconClass} aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5"
-                      stroke="currentColor" strokeWidth="1.7" />
-                    <path d="M5 20a7 7 0 0 1 14 0"
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={iconClass}
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="12" cy="8" r="3.5"
                       stroke="currentColor" strokeWidth="1.7"
-                      strokeLinecap="round" />
+                    />
+                    <path
+                      d="M5 20a7 7 0 0 1 14 0"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                    />
                   </svg>
 
                   <input
@@ -271,12 +274,18 @@ function Desktop_Login_check({ onComplete }) {
                 </label>
 
                 <div className="relative">
-                  <svg viewBox="0 0 24 24" fill="none"
-                    className={iconClass} aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={iconClass}
+                    aria-hidden="true"
+                  >
                     <path
-                      d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2Z"
-                      stroke="currentColor" strokeWidth="1.7"
-                      strokeLinecap="round" strokeLinejoin="round"
+                      d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1-2-2Z"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   </svg>
 
@@ -285,7 +294,7 @@ function Desktop_Login_check({ onComplete }) {
                     inputMode="numeric"
                     value={phoneNo}
                     onChange={handlePhoneChange}
-                    placeholder="10-digit mobile number"
+                    placeholder="Enter mobile number"
                     autoComplete="tel"
                     className={inputClass}
                   />
@@ -299,13 +308,18 @@ function Desktop_Login_check({ onComplete }) {
                 </label>
 
                 <div className="relative">
-                  <svg viewBox="0 0 24 24" fill="none"
-                    className={iconClass} aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={iconClass}
+                    aria-hidden="true"
+                  >
                     <path
                       d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"
                       stroke="currentColor" strokeWidth="1.7"
                     />
-                    <circle cx="12" cy="10" r="2.5"
+                    <circle
+                      cx="12" cy="10" r="2.5"
                       stroke="currentColor" strokeWidth="1.7"
                     />
                   </svg>
@@ -334,10 +348,16 @@ function Desktop_Login_check({ onComplete }) {
                 </label>
 
                 <div className="relative">
-                  <svg viewBox="0 0 24 24" fill="none"
-                    className={iconClass} aria-hidden="true">
-                    <rect x="3" y="7" width="18" height="13" rx="2"
-                      stroke="currentColor" strokeWidth="1.7" />
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={iconClass}
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="3" y="7" width="18" height="13" rx="2"
+                      stroke="currentColor" strokeWidth="1.7"
+                    />
                     <path
                       d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"
                       stroke="currentColor" strokeWidth="1.7"
@@ -380,14 +400,21 @@ function Desktop_Login_check({ onComplete }) {
                     <option value="Other">Other</option>
                   </select>
 
-                  <svg viewBox="0 0 24 24" fill="none"
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
                     className="
                       pointer-events-none absolute right-3 top-1/2
                       h-4 w-4 -translate-y-1/2 text-slate-300
-                    " aria-hidden="true">
-                    <path d="m6 9 6 6 6-6"
-                      stroke="currentColor" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round"
+                    "
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m6 9 6 6 6-6"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   </svg>
                 </div>
@@ -450,15 +477,22 @@ function Desktop_Login_check({ onComplete }) {
 
                 <span className="relative">Login</span>
 
-                <svg viewBox="0 0 24 24" fill="none"
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
                   className="
                     relative h-4 w-4
                     transition-transform duration-200
                     group-hover:translate-x-0.5
-                  " aria-hidden="true">
-                  <path d="M5 12h14m-6-6 6 6-6 6"
-                    stroke="currentColor" strokeWidth="2"
-                    strokeLinecap="round" strokeLinejoin="round"
+                  "
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12h14m-6-6 6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
               </button>
