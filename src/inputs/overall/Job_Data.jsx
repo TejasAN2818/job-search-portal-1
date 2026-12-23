@@ -1,11 +1,54 @@
 import company1 from "../Overall_images/Job_data_company_logo/company1.png";
 import phonepe from "../Overall_images/Job_data_company_logo/phonepe.png";
 import ubity from "../Overall_images/Job_data_company_logo/ubity.png";
+import skyraa from "../Overall_images/Job_data_company_logo/skyraa.png";
 
 
 import kns_metro_properites_image from "../Overall_images/Job_data_company_logo/kns_metro_properites_image.png";
 
 const Job_Data = [
+
+
+
+
+  {
+    id: 1,
+    companyId: "C_A62",
+    jobJd: "J_A72",
+    jobOrder: 1,
+    companyName: "SKYRAA ELEVATION",
+    companyLogo: skyraa,
+    jobTitle: "Telecallers",
+    salary: "₹16,000 - ₹20,000",
+    fixedSalary: "₹16,000 - ₹20,000",
+    incentives: "upto 5000",
+    incentiveDetails: "Explain in interview time",
+    workingDays: "6 days",
+    officeTiming: "10:00 AM - 5:30 PM",
+    sfift: "Day Shift",
+    ageLimit: "18+",
+    gender: "Any",
+    workExperience: "0 - 1 Years",
+    educationQualification: "12th above or ITI or diploma",
+    languagesRequired: ["Kannada", "+ any other"],
+    employmentType: "Full-Time",
+    workMode: "Work From Office",
+    numberOfOpenings: 30,
+    industryType: "Real Estate",
+    requirements: ["Smart phone"],
+    benefits: ["Incentives", "Growth Opportunities"],
+    requiredSkills: ["Communication", "Sales"],
+    shortDescription: "N A",
+    rolesAndResponsibilites: ["Handle sales and customer service"],
+    location: "Jayanagar & Wilsan Garden",
+    googleMapLink: "https://maps.app.goo.gl/cp2e8EdvYD3ens4E8",
+    postedDate: "5 days ago",
+    category: "Telecalling",
+    directApply: false,
+    hrPhoneNo: "897 1",
+    sheetUrl:
+      "",
+  },
  
 
 
